@@ -21,7 +21,7 @@ const LEGAL_FR = "/fr/mentions-legales/";
 
 // Google Analytics 4 measurement id ("G-XXXXXXXXXX"). Empty: no measurement, no banner, no cookie.
 // Once set, the script loads only after the visitor accepts in the consent banner.
-const GA_ID = "G-13LV8JXPYW";
+const GA_ID = "G-B59PX5R2GJ";
 
 // Publisher of the site, shown in the legal notice (LCEN, art. 6). Fill in before publishing.
 const PUBLISHER = {

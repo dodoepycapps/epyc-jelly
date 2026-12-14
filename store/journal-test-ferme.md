@@ -54,3 +54,17 @@ Une ligne par retour, avec la version qui le corrige. Les testeurs ne sont pas n
 - **Comment les testeurs ont été recrutés :** famille et proches qui utilisent un serveur Jellyfin, sur téléphone, tablette et TV.
 - **Comment les retours ont été collectés :** directement (messages, captures d'écran), puis reproduits et corrigés.
 - **Ce que le test a changé :** voir le tableau ci-dessus (à compléter jusqu'à la fin du test).
+
+## Demande d'accès à la production (envoyée le 14/12/2026)
+
+Réponses envoyées dans la Play Console (réponse de Google attendue sous 7 jours environ, par e-mail au compte dodoepycapps) :
+
+- **Recrutement :** Famille et proches qui utilisent déjà un serveur Jellyfin (médiathèque personnelle), invités par e-mail dans une liste de testeurs Google Play. Aucun service de test payant.
+- **Facilité de recrutement :** Facile
+- **Engagement :** Les testeurs ont utilisé l'app au quotidien sur téléphone, tablette et TV (Nvidia Shield, Google TV Streamer) : films, séries, musique et photos de leur propre serveur. C'est l'usage attendu d'un utilisateur réel de Jellyfin.
+- **Retours :** 19 retours, tous corrigés en 11 mises à jour : navigation à la télécommande, retour au bon endroit dans les listes, visionneuse et diaporama photos, barre de progression musique, bande-annonce YouTube, plein écran sur téléphone, compatibilité Nvidia Shield. Retours reçus par messages et captures.
+- **Public :** Aux personnes qui ont un serveur Jellyfin (médiathèque personnelle open source) et veulent regarder leurs films, séries, musique et photos sur téléphone, tablette et Android TV.
+- **Valeur ajoutée :** Une app gratuite, sans pub ni compte supplémentaire, pensée pour la télécommande comme pour le tactile : lecture de la plupart des formats, sous-titres, reprise de lecture, téléchargements hors ligne, TV en direct, musique, photos et diffusion Cast.
+- **Installations prévues la première année :** Entre 0 et 10 000
+- **Modifications grâce au test :** Visionneuse et diaporama photos refaits, navigation à la télécommande recalée, retour au bon endroit dans les listes, barre de progression musique au doigt, bande-annonce YouTube, plein écran stable sur téléphone, version Android TV activée pour Nvidia Shield et Google TV.
+- **Pourquoi elle est prête :** Tous les retours des testeurs sont corrigés et vérifiés sur téléphone, tablette et TV. Les dernières versions n'ont reçu aucun nouveau bug bloquant, et l'app tourne au quotidien chez les testeurs sans plantage signalé.

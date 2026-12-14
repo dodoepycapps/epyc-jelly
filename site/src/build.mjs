@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "www");
 const SITE = "https://epycjelly.com";
-const APK = "https://github.com/dodoepycapps/epyc-jelly/releases/latest"; // Fire TV only: no Play Store there
 const APK_LATEST = "https://github.com/dodoepycapps/epyc-jelly/releases/latest/download/EPYC-Jelly.apk";
+// Code of epycjelly.com/tv in the AFTVnews shortener, typed in the Downloader app on Fire TV (created 14 Dec 2026)
+const DOWNLOADER_CODE = "8494736";
 const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const GITHUB = "https://github.com/dodoepycapps/epyc-jelly";
 const KOFI = "https://ko-fi.com/dodoepycapps";
@@ -136,7 +137,7 @@ const T = {
 			["What is EPYC Jelly?", "EPYC Jelly is a free client for Jellyfin, the open media server. It plays your movies, shows, music and live TV on Android TV, Google TV, Fire TV, Android phones and tablets."],
 			["Do I need a Jellyfin server?", "Yes. EPYC Jelly provides no content: it connects to a Jellyfin server you, a friend or your family already run, at home or online."],
 			["Is it really free?", "Yes. No subscription, no ads, no paid tier. Donations on Ko-fi help, but nothing is locked."],
-			["Does it work on a Fire TV Stick?", `Yes. Fire TV has no Google Play, so install the APK from the <a href="${APK}">GitHub releases</a> page, for instance with the Downloader app. The app then tells you when a new version is out.`],
+			["Does it work on a Fire TV Stick?", `Yes. Fire TV has no Google Play: install the free <strong>Downloader</strong> app from the Amazon Appstore, then type the code <strong>${DOWNLOADER_CODE}</strong> (or <a href="/tv">epycjelly.com/tv</a>). It downloads the latest version, and the app then tells you when a new one is out.`],
 			["Can I watch offline?", "Yes. Download movies, episodes, seasons, shows or albums, in original quality or converted lighter by your server, over Wi-Fi only if you wish."],
 			["Where do I get it?", `On <a href="${PLAY}">Google Play</a>, for phones, tablets, Android TV and Google TV. Updates then arrive on their own.`],
 		],
@@ -202,7 +203,7 @@ const T = {
 			["Qu'est-ce qu'EPYC Jelly ?", "EPYC Jelly est un client gratuit pour Jellyfin, le serveur multimédia libre. Il lit tes films, séries, musique et TV en direct sur Android TV, Google TV, Fire TV, téléphones et tablettes Android."],
 			["Faut-il un serveur Jellyfin ?", "Oui. EPYC Jelly ne fournit aucun contenu : il se connecte à un serveur Jellyfin que toi, un ami ou ta famille faites déjà tourner, à la maison ou en ligne."],
 			["C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de version payante. Les dons sur Ko-fi aident, mais rien n'est bloqué."],
-			["Ça marche sur un Fire TV Stick ?", `Oui. Le Fire TV n'a pas Google Play : installe l'APK depuis la page des <a href="${APK}">versions sur GitHub</a>, par exemple avec l'application Downloader. L'app te prévient ensuite à chaque nouvelle version.`],
+			["Ça marche sur un Fire TV Stick ?", `Oui. Le Fire TV n'a pas Google Play : installe l'application gratuite <strong>Downloader</strong> depuis l'Amazon Appstore, puis tape le code <strong>${DOWNLOADER_CODE}</strong> (ou <a href="/tv">epycjelly.com/tv</a>). Elle télécharge la dernière version, et l'app te prévient ensuite à chaque nouvelle version.`],
 			["Peut-on regarder hors ligne ?", "Oui. Télécharge films, épisodes, saisons, séries ou albums, en qualité d'origine ou allégée par ton serveur, en Wi-Fi uniquement si tu veux."],
 			["Où la télécharger ?", `Sur <a href="${PLAY}">Google Play</a>, pour téléphones, tablettes, Android TV et Google TV. Les mises à jour arrivent ensuite toutes seules.`],
 		],

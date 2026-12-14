@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "www");
 const SITE = "https://epycjelly.com";
 const APK = "https://github.com/dodoepycapps/epyc-jelly/releases/latest"; // Fire TV only: no Play Store there
+const APK_LATEST = "https://github.com/dodoepycapps/epyc-jelly/releases/latest/download/EPYC-Jelly.apk";
 const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const GITHUB = "https://github.com/dodoepycapps/epyc-jelly";
 const KOFI = "https://ko-fi.com/dodoepycapps";
@@ -579,6 +580,8 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\\. [NC]
 RewriteRule ^ https://epycjelly.com%{REQUEST_URI} [L,R=301]
 RewriteRule ^fr$ /fr/ [L,R=301]
+# Fire TV: short address typed in Downloader (and target of its code), always the newest APK
+RewriteRule ^tv/?$ ${APK_LATEST} [L,R=302]
 
 <IfModule mod_deflate.c>
 AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml text/plain

@@ -112,6 +112,10 @@ p { margin: 0; }
 .hero .lede { max-width: 620px; margin: 22px auto 0; color: var(--steel); font-size: clamp(17px, 2vw, 21px); line-height: 1.38; opacity: 0; animation: fade .9s ease .7s forwards; }
 .hero .cta { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 30px; opacity: 0; animation: fade .9s ease .9s forwards; }
 .hero .note { margin-top: 14px; font: 600 14px/18px var(--sans); color: var(--steel); opacity: 0; animation: fade .9s ease 1.05s forwards; }
+.firetv { margin-top: 16px; font: 500 15px/22px var(--sans); color: var(--steel); }
+.hero .firetv { opacity: 0; animation: fade .9s ease 1s forwards; }
+.firetv .code { display: inline-block; margin-left: 6px; font: 700 15px/20px var(--sans); letter-spacing: .08em; color: var(--orange); background: var(--ember); border-radius: 6px; padding: 2px 9px; text-decoration: none; }
+.firetv .code:hover { filter: brightness(1.15); }
 @keyframes fade { to { opacity: 1; } }
 
 .stage { perspective: 1400px; margin-top: 56px; padding-bottom: 96px; }

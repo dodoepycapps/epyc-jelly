@@ -95,6 +95,7 @@ const T = {
 		lede: "A polished player for your own Jellyfin server. Movies, shows, music and live TV, on the TV, the phone and the tablet.",
 		getApk: "Get it on Google Play",
 		play: "Phone · Tablet · Android TV · Google TV",
+		firetv: "Fire TV Stick: in the Downloader app, type the code",
 		note: "Free · No ads · No trackers · Open source",
 		heroAlt: "EPYC Jelly home screen on a TV, showing Sintel and the Continue watching row",
 		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Direct play", "Subtitles", "Chapters", "Skip intro", "Chromecast", "Quick Connect", "Live TV", "Trailers"],
@@ -161,6 +162,7 @@ const T = {
 		lede: "Un lecteur soigné pour ton propre serveur Jellyfin. Films, séries, musique et TV en direct, sur la TV, le téléphone et la tablette.",
 		getApk: "Disponible sur Google Play",
 		play: "Téléphone · Tablette · Android TV · Google TV",
+		firetv: "Fire TV Stick : dans l'app Downloader, tape le code",
 		note: "Gratuit · Sans pub · Sans traqueur · Open source",
 		heroAlt: "L'accueil d'EPYC Jelly sur une TV, avec Sintel et la rangée Continuer à regarder",
 		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Lecture directe", "Sous-titres", "Chapitres", "Passer l'intro", "Chromecast", "Quick Connect", "TV en direct", "Bandes-annonces"],
@@ -254,6 +256,8 @@ function page(lang) {
 		return `<span class="w${sig ? " sig" : ""}">${esc(w.replace(/\*/g, ""))}</span>`;
 	}).join(" ");
 
+	// Fire TV has no Google Play: the Downloader code, right under the Play button
+	const fireTv = `${esc(t.firetv)} <a class="code" href="/tv">${DOWNLOADER_CODE}</a>`;
 	const hero = t.heroLines.map((l, i) => {
 		const glow = /^\*.*\*$/.test(l);
 		const text = esc(l.replace(/\*/g, ""));
@@ -311,6 +315,7 @@ ${langMenu(lang, { en: T.en.path, fr: T.fr.path })}
 <a class="btn btn-jelly" href="${PLAY}">${icon.play}${esc(t.getApk)}</a>
 <span class="badge">${esc(t.play)}</span>
 </div>
+<p class="firetv">${fireTv}</p>
 <p class="note">${esc(t.note)}</p>
 </div>
 <div class="stage"><div class="tv"><img src="${img("tv-01-home")}" srcset="${img("tv-01-home-800")} 800w, ${img("tv-01-home")} 1600w" sizes="(max-width: 1200px) 92vw, 1100px" width="1600" height="900" alt="${esc(t.heroAlt)}" fetchpriority="high"></div></div>
@@ -382,6 +387,7 @@ ${t.tiles.map(([span, h, p, s, alt, kind], i) => `<article class="tile ${span} r
 <a class="btn btn-ghost" href="${KOFI}">${esc(t.kofi)} <span class="arrow">→</span></a>
 </div>
 <p class="note reveal" style="--d:4;margin-top:18px"><span class="badge">${esc(t.play)}</span></p>
+<p class="firetv reveal" style="--d:4">${fireTv}</p>
 </div>
 </section>
 </main>

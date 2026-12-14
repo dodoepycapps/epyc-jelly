@@ -228,10 +228,19 @@ function page(lang) {
 	const url = SITE + t.path;
 
 	const ld = [
+		// Site name in Google results, and the spellings people type ("epycjelly")
+		{
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			name: "EPYC Jelly",
+			alternateName: ["EpycJelly", "Epyc Jelly", "epycjelly.com"],
+			url: SITE + "/",
+		},
 		{
 			"@context": "https://schema.org",
 			"@type": "SoftwareApplication",
 			name: "EPYC Jelly",
+			alternateName: "EpycJelly",
 			description: t.description,
 			url,
 			applicationCategory: "MultimediaApplication",
@@ -242,7 +251,7 @@ function page(lang) {
 			installUrl: PLAY,
 			screenshot: SITE + img("tv-01-home"),
 			image: `${SITE}/assets/img/logo.webp`,
-			sameAs: [GITHUB],
+			sameAs: [GITHUB, PLAY, KOFI],
 		},
 		{
 			"@context": "https://schema.org",
@@ -579,6 +588,8 @@ ${["en", "fr"].map((l) => `<url><loc>${SITE + T[l].path}</loc><lastmod>${today}<
 // Proof of ownership for Google Search Console (account contact@tom-info.fr): keep it online
 writeFileSync(join(out, "google3ccfe4817ef3ff48.html"), "google-site-verification: google3ccfe4817ef3ff48.html");
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+// Google Search Console ownership proof (account dodoepycapps); keep it, or Search Console loses the site
+writeFileSync(join(out, "googlef27d6886bc541da5.html"), "google-site-verification: googlef27d6886bc541da5.html");
 writeFileSync(join(out, ".htaccess"), `# EPYC Jelly — Apache (o2switch)
 Options -Indexes
 DirectoryIndex index.html

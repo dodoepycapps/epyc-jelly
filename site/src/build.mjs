@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "www");
 const SITE = "https://epycjelly.com";
-const APK = "https://github.com/dodoepycapps/epyc-jelly/releases/latest";
+const APK = "https://github.com/dodoepycapps/epyc-jelly/releases/latest"; // Fire TV only: no Play Store there
+const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const GITHUB = "https://github.com/dodoepycapps/epyc-jelly";
 const KOFI = "https://ko-fi.com/dodoepycapps";
 // The privacy policy lives on the site, one page per language (the address given to Google Play)
@@ -72,6 +73,7 @@ const js = readFileSync(join(here, "main.js"), "utf8")
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const icon = {
+	play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
 	download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>',
 	shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
 	code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
@@ -86,14 +88,14 @@ const T = {
 		skip: "Skip to content",
 		nav: [["#screens", "Screens"], ["#player", "Player"], ["#features", "Features"], ["#privacy", "Privacy"], ["#faq", "FAQ"]],
 		otherLang: "Français",
-		download: "Download",
+		download: "Google Play",
 		heroLines: ["Your library.", "*Like the movies.*"],
 		lede: "A polished player for your own Jellyfin server. Movies, shows, music and live TV, on the TV, the phone and the tablet.",
-		getApk: "Download for Android",
-		play: "Coming soon to Google Play",
+		getApk: "Get it on Google Play",
+		play: "Phone · Tablet · Android TV · Google TV",
 		note: "Free · No ads · No trackers · Open source",
 		heroAlt: "EPYC Jelly home screen on a TV, showing Sintel and the Continue watching row",
-		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Direct play", "Subtitles", "Chapters", "Skip intro", "Chromecast", "Quick Connect", "Live TV"],
+		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Direct play", "Subtitles", "Chapters", "Skip intro", "Chromecast", "Quick Connect", "Live TV", "Trailers"],
 		screensEyebrow: "Android TV · Google TV · Fire TV · Phone · Tablet",
 		steps: [
 			["Made for the big screen.", "A home screen that moves with you: the backdrop, a preview or the theme music of the highlighted title, and every row at the press of a remote."],
@@ -116,7 +118,7 @@ const T = {
 			["t-7", "Offline, for real.", "Download a movie, a season, a whole show or an album, <strong>in original quality or lighter</strong>. What you watch offline is reported to the server once you are back.", "tv-08-downloads", "The downloads screen", ""],
 			["t-5", "Music, even screen off.", "Albums, artists, playlists, lyrics and instant mix, playing in the background.", "phone-09-now-playing", "The music player on a phone", "phone"],
 			["t-6", "Watch together.", "Synchronised playback across devices, with an invitation. Same scene, same second, even far apart.", "tv-06-watch-together", "The watch together panel", ""],
-			["t-6", "Your whole library.", "Movies, shows, collections and home videos, with filters and search that answers as you type.", "tablet-04-library", "The library on a tablet", ""],
+			["t-6", "Your whole library.", "Movies, shows, collections, home videos and photos in a slideshow, with filters and search that answers as you type.", "tablet-04-library", "The library on a tablet", ""],
 		],
 		wide: ["Every account, every server.", "Several people or several servers on one device. Sign a TV in from your phone with <strong>Quick Connect</strong>, without typing a password. Cast to a Chromecast in one tap.", "tv-05-album", "An album page on a TV"],
 		statement: "No ads. No trackers. No account to create. Just *your* server, *your* movies.",
@@ -133,16 +135,16 @@ const T = {
 			["What is EPYC Jelly?", "EPYC Jelly is a free client for Jellyfin, the open media server. It plays your movies, shows, music and live TV on Android TV, Google TV, Fire TV, Android phones and tablets."],
 			["Do I need a Jellyfin server?", "Yes. EPYC Jelly provides no content: it connects to a Jellyfin server you, a friend or your family already run, at home or online."],
 			["Is it really free?", "Yes. No subscription, no ads, no paid tier. Donations on Ko-fi help, but nothing is locked."],
-			["Does it work on a Fire TV Stick?", `Yes. Install the APK from the <a href="${APK}">GitHub releases</a> page, for instance with the Downloader app. The app then tells you when a new version is out.`],
+			["Does it work on a Fire TV Stick?", `Yes. Fire TV has no Google Play, so install the APK from the <a href="${APK}">GitHub releases</a> page, for instance with the Downloader app. The app then tells you when a new version is out.`],
 			["Can I watch offline?", "Yes. Download movies, episodes, seasons, shows or albums, in original quality or converted lighter by your server, over Wi-Fi only if you wish."],
-			["When is it on Google Play?", "EPYC Jelly is in testing on Google Play right now. Until it opens to everyone, the APK on GitHub is the same app."],
+			["Where do I get it?", `On <a href="${PLAY}">Google Play</a>, for phones, tablets, Android TV and Google TV. Updates then arrive on their own.`],
 		],
 		finalTitle: "Your movies deserve better.",
 		finalSub: "Install EPYC Jelly, enter the address of your Jellyfin server, and that's it.",
 		kofi: "Support us on Ko-fi",
 		credits: "Pictures show open movies by Blender Studio (Sintel, Big Buck Bunny, Tears of Steel, Cosmos Laundromat, Spring, Charge, Sprite Fright…), © Blender Foundation, CC BY — studio.blender.org.",
 		disclaimer: "EPYC Jelly does not provide, host or link to any content: it only plays the media on the Jellyfin server you connect to. Use it with content you own or have the right to watch. EPYC Jelly is an independent project, not affiliated with the Jellyfin project, which it thanks for its free and open server. Android, Android TV, Google TV, Google Play and Chromecast are trademarks of Google LLC. Fire TV is a trademark of Amazon.",
-		footerLinks: [[LEGAL_EN, "Legal notice"], [PRIVACY_EN, "Privacy policy"], [GITHUB, "Source code"], [APK, "Releases"], [KOFI, "Ko-fi"]],
+		footerLinks: [[LEGAL_EN, "Legal notice"], [PRIVACY_EN, "Privacy policy"], [GITHUB, "Source code"], [KOFI, "Ko-fi"]],
 		hint: ["Version française", "Close"],
 	},
 	fr: {
@@ -152,14 +154,14 @@ const T = {
 		skip: "Aller au contenu",
 		nav: [["#screens", "Écrans"], ["#player", "Lecteur"], ["#features", "Fonctions"], ["#privacy", "Vie privée"], ["#faq", "FAQ"]],
 		otherLang: "English",
-		download: "Télécharger",
+		download: "Google Play",
 		heroLines: ["Ta médiathèque.", "*Comme au cinéma.*"],
 		lede: "Un lecteur soigné pour ton propre serveur Jellyfin. Films, séries, musique et TV en direct, sur la TV, le téléphone et la tablette.",
-		getApk: "Télécharger pour Android",
-		play: "Bientôt sur Google Play",
+		getApk: "Disponible sur Google Play",
+		play: "Téléphone · Tablette · Android TV · Google TV",
 		note: "Gratuit · Sans pub · Sans traqueur · Open source",
 		heroAlt: "L'accueil d'EPYC Jelly sur une TV, avec Sintel et la rangée Continuer à regarder",
-		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Lecture directe", "Sous-titres", "Chapitres", "Passer l'intro", "Chromecast", "Quick Connect", "TV en direct"],
+		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Lecture directe", "Sous-titres", "Chapitres", "Passer l'intro", "Chromecast", "Quick Connect", "TV en direct", "Bandes-annonces"],
 		screensEyebrow: "Android TV · Google TV · Fire TV · Téléphone · Tablette",
 		steps: [
 			["Pensé pour le grand écran.", "Un accueil vivant : le fond, l'extrait ou la musique du titre survolé, et chaque rangée à portée de télécommande."],
@@ -182,7 +184,7 @@ const T = {
 			["t-7", "Hors ligne, pour de vrai.", "Télécharge un film, une saison, une série entière ou un album, <strong>en qualité d'origine ou allégée</strong>. Ce que tu regardes hors ligne est signalé au serveur à ton retour.", "tv-08-downloads", "L'écran des téléchargements", ""],
 			["t-5", "La musique, même écran éteint.", "Albums, artistes, playlists, paroles et mix instantané, en arrière-plan.", "phone-09-now-playing", "Le lecteur de musique sur un téléphone", "phone"],
 			["t-6", "Regarder ensemble.", "Lecture synchronisée entre plusieurs appareils, avec invitation. Même scène, même seconde, même à distance.", "tv-06-watch-together", "Le panneau Regarder ensemble", ""],
-			["t-6", "Toute ta médiathèque.", "Films, séries, collections et vidéos perso, avec des filtres et une recherche qui répond pendant que tu tapes.", "tablet-04-library", "La médiathèque sur une tablette", ""],
+			["t-6", "Toute ta médiathèque.", "Films, séries, collections, vidéos perso et photos en diaporama, avec des filtres et une recherche qui répond pendant que tu tapes.", "tablet-04-library", "La médiathèque sur une tablette", ""],
 		],
 		wide: ["Chaque compte, chaque serveur.", "Plusieurs personnes ou plusieurs serveurs sur le même appareil. Connecte une TV depuis ton téléphone avec <strong>Quick Connect</strong>, sans taper de mot de passe. Diffuse sur un Chromecast en un geste.", "tv-05-album", "La page d'un album sur une TV"],
 		statement: "Pas de pub. Pas de traqueur. Pas de compte à créer. Juste *ton* serveur, *tes* films.",
@@ -199,16 +201,16 @@ const T = {
 			["Qu'est-ce qu'EPYC Jelly ?", "EPYC Jelly est un client gratuit pour Jellyfin, le serveur multimédia libre. Il lit tes films, séries, musique et TV en direct sur Android TV, Google TV, Fire TV, téléphones et tablettes Android."],
 			["Faut-il un serveur Jellyfin ?", "Oui. EPYC Jelly ne fournit aucun contenu : il se connecte à un serveur Jellyfin que toi, un ami ou ta famille faites déjà tourner, à la maison ou en ligne."],
 			["C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de version payante. Les dons sur Ko-fi aident, mais rien n'est bloqué."],
-			["Ça marche sur un Fire TV Stick ?", `Oui. Installe l'APK depuis la page des <a href="${APK}">versions sur GitHub</a>, par exemple avec l'application Downloader. L'app te prévient ensuite à chaque nouvelle version.`],
+			["Ça marche sur un Fire TV Stick ?", `Oui. Le Fire TV n'a pas Google Play : installe l'APK depuis la page des <a href="${APK}">versions sur GitHub</a>, par exemple avec l'application Downloader. L'app te prévient ensuite à chaque nouvelle version.`],
 			["Peut-on regarder hors ligne ?", "Oui. Télécharge films, épisodes, saisons, séries ou albums, en qualité d'origine ou allégée par ton serveur, en Wi-Fi uniquement si tu veux."],
-			["Quand arrive-t-elle sur Google Play ?", "EPYC Jelly est en test sur Google Play en ce moment. En attendant son ouverture à tous, l'APK sur GitHub est la même application."],
+			["Où la télécharger ?", `Sur <a href="${PLAY}">Google Play</a>, pour téléphones, tablettes, Android TV et Google TV. Les mises à jour arrivent ensuite toutes seules.`],
 		],
 		finalTitle: "Tes films méritent mieux.",
 		finalSub: "Installe EPYC Jelly, entre l'adresse de ton serveur Jellyfin, et c'est tout.",
 		kofi: "Nous soutenir sur Ko-fi",
 		credits: "Les images montrent des films libres du Blender Studio (Sintel, Big Buck Bunny, Tears of Steel, Cosmos Laundromat, Spring, Charge, Sprite Fright…), © Blender Foundation, CC BY — studio.blender.org.",
 		disclaimer: "EPYC Jelly ne fournit, n'héberge et ne référence aucun contenu : l'application lit uniquement les médias du serveur Jellyfin auquel tu te connectes. Utilise-la avec des contenus qui t'appartiennent ou que tu as le droit de regarder. EPYC Jelly est un projet indépendant, sans lien avec le projet Jellyfin, qu'il remercie pour son serveur libre et ouvert. Android, Android TV, Google TV, Google Play et Chromecast sont des marques de Google LLC. Fire TV est une marque d'Amazon.",
-		footerLinks: [[LEGAL_FR, "Mentions légales"], [PRIVACY_FR, "Confidentialité"], [GITHUB, "Code source"], [APK, "Versions"], [KOFI, "Ko-fi"]],
+		footerLinks: [[LEGAL_FR, "Mentions légales"], [PRIVACY_FR, "Confidentialité"], [GITHUB, "Code source"], [KOFI, "Ko-fi"]],
 		hint: ["English version", "Fermer"],
 	},
 };
@@ -232,7 +234,8 @@ function page(lang) {
 			operatingSystem: "Android, Android TV, Google TV, Fire OS",
 			inLanguage: ["en", "fr", "es", "de"],
 			offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
-			downloadUrl: APK,
+			downloadUrl: PLAY,
+			installUrl: PLAY,
 			screenshot: SITE + img("tv-01-home"),
 			image: `${SITE}/assets/img/logo.webp`,
 			sameAs: [GITHUB],
@@ -293,7 +296,7 @@ ${autoLang(lang, { en: T.en.path, fr: T.fr.path })}
 <a class="brand" href="${t.path}" aria-label="EPYC Jelly"><img src="/assets/img/logo.webp" width="28" height="28" alt=""><span>EPYC <b>Jelly</b></span></a>
 <ul>${t.nav.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul>
 ${langMenu(lang, { en: T.en.path, fr: T.fr.path })}
-<a class="btn btn-jelly btn-sm" href="${APK}">${esc(t.download)}</a>
+<a class="btn btn-jelly btn-sm" href="${PLAY}">${esc(t.download)}</a>
 </div>
 </header>
 <main id="main">
@@ -303,7 +306,7 @@ ${langMenu(lang, { en: T.en.path, fr: T.fr.path })}
 <h1>${hero}</h1>
 <p class="lede">${esc(t.lede)}</p>
 <div class="cta">
-<a class="btn btn-jelly" href="${APK}">${icon.download}${esc(t.getApk)}</a>
+<a class="btn btn-jelly" href="${PLAY}">${icon.play}${esc(t.getApk)}</a>
 <span class="badge">${esc(t.play)}</span>
 </div>
 <p class="note">${esc(t.note)}</p>
@@ -373,7 +376,7 @@ ${t.tiles.map(([span, h, p, s, alt, kind], i) => `<article class="tile ${span} r
 <h2 class="h2 reveal" style="--d:1">${esc(t.finalTitle)}</h2>
 <p class="sub reveal" style="--d:2">${esc(t.finalSub)}</p>
 <div class="cta reveal" style="--d:3">
-<a class="btn btn-jelly" href="${APK}">${icon.download}${esc(t.getApk)}</a>
+<a class="btn btn-jelly" href="${PLAY}">${icon.play}${esc(t.getApk)}</a>
 <a class="btn btn-ghost" href="${KOFI}">${esc(t.kofi)} <span class="arrow">→</span></a>
 </div>
 <p class="note reveal" style="--d:4;margin-top:18px"><span class="badge">${esc(t.play)}</span></p>
@@ -513,7 +516,6 @@ writeFileSync(join(out, "fr", "mentions-legales", "index.html"), textPage("fr", 
 
 // Page for the closed test on Google Play: shared by link only, kept out of search engines
 const OPT_IN = "https://play.google.com/apps/testing/app.epyc.jelly";
-const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const TESTERS_URLS = { en: "/testers/", fr: "/fr/testeurs/" };
 const testersCss = `<style>.steps{counter-reset:s;list-style:none;padding:0;margin:28px 0 0}.steps li{counter-increment:s;position:relative;padding:0 0 26px 58px;color:#424245}.steps li::before{content:counter(s);position:absolute;left:0;top:-4px;width:40px;height:40px;border-radius:9999px;display:grid;place-items:center;background:#fbe6ee;color:var(--jelly-2);font:600 18px/1 var(--display)}.steps li strong{display:block;color:var(--graphite);font-size:19px;margin-bottom:4px}.policy .btn{margin-top:12px}.policy .btn-jelly{color:#fff}.policy .btn-jelly:hover{text-decoration:none}.note-box{background:#fff;border-radius:20px;padding:22px 24px;margin-top:28px}</style>`;
 const testers = {

@@ -10,6 +10,11 @@ updates:
       time: "07:00"
       timezone: "Europe/Paris"
     open-pull-requests-limit: 5
+    ignore:
+      # SDK 1.9+ requires a Jellyfin 12.0+ server and drops 10.11 support.
+      # Stay on 1.8.x until the official jellyfin-androidtv app moves (see store/veille-jellyfin.md).
+      - dependency-name: "org.jellyfin.sdk:*"
+        versions: [">=1.9.0"]
     groups:
       jellyfin:
         patterns:

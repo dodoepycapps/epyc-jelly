@@ -45,6 +45,9 @@ for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         pass
 sc.render.resolution_x, sc.render.resolution_y = STORY["width"], STORY["height"]
 sc.render.fps = FPS
+sc.render.resolution_percentage = 100 * int(os.environ.get("SCALE", "1"))  # 2 = 4K
+# Screens seen at an angle shimmer without strong texture filtering
+bpy.context.preferences.system.anisotropic_filter = "FILTER_16"
 sc.frame_start, sc.frame_end = 1, TOTAL
 sc.render.film_transparent = True
 sc.render.use_motion_blur = True
@@ -53,7 +56,7 @@ sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Standard"
 try:
-    sc.eevee.taa_render_samples = 48
+    sc.eevee.taa_render_samples = 96
 except AttributeError:
     pass
 

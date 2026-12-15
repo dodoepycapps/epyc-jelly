@@ -14,6 +14,7 @@ for (const l of ["back", "front"]) mkdirSync(join(out, l), { recursive: true });
 
 const chrome = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const port = 9333;
+const scale = +(process.env.SCALE ?? 1); // 2 = 4K pictures of the same 1920 x 1080 layout
 const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${join(out, ".chrome")}`,
 	"--allow-file-access-from-files", "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1920,1080",
 	"--disable-gpu-vsync", pathToFileURL(join(here, "layers.html")).href], { stdio: "ignore" });
@@ -31,7 +32,7 @@ ws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.id && 
 const send = (method, params = {}) => new Promise(r => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const run = async expr => { const m = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (m.result?.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails)); return m.result?.result?.value; };
 
-await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: scale, mobile: false });
 await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
 await run("document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0)))).then(() => 1)");
 

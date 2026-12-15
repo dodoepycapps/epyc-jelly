@@ -36,6 +36,11 @@
 <div id="bg"><i id="g1"></i><i id="g2"></i><i id="g3"></i></div>
 <script>
 const S = window.STORY;
+// ?v=1: the vertical cut (1080 x 1920) for Shorts, Reels and TikTok
+const V = new URLSearchParams(location.search).get("v") === "1";
+const W = V ? S.height : S.width, H = V ? S.width : S.height;
+document.documentElement.style.width = document.body.style.width = W + "px";
+document.documentElement.style.height = document.body.style.height = H + "px";
 const clamp = x => Math.max(0, Math.min(1, x));
 const EASE = {
 	out: t => 1 - Math.pow(1 - t, 4),
@@ -72,7 +77,7 @@ function chips(words, x0, y, a, step, c, hot = [], center = false) {
 	const widths = words.map(w => { const s = document.createElement("span"); s.className = "chip"; s.textContent = w; row.appendChild(s); return s.getBoundingClientRect().width; });
 	row.remove();
 	const total = widths.reduce((p, w) => p + w, 0) + 22 * (words.length - 1);
-	let x = center ? (1920 - total) / 2 : x0;
+	let x = center ? (W - total) / 2 : x0;
 	words.forEach((w, i) => {
 		add("front", `<span class="chip ${hot.includes(w) ? "hot" : ""}" style="display:inline-block">${w}</span>`, `left:${x}px;top:${y}px`, a + i * step, a + i * step + 0.45, c + i * 0.03, c + i * 0.03 + 0.3, "pop");
 		x += widths[i] + 22;
@@ -84,6 +89,7 @@ const [ta0, ta1] = S.tablet, [mu0, mu1] = S.music, [tr0, tr1] = S.trio, [en0] = 
 const LOGO = "../../../design/logo.png";
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="#0B0C12"/></svg>`;
 
+if (!V) {
 // Intro: the jar, the name
 add("back", `<img src="${LOGO}" style="width:430px;filter:drop-shadow(0 30px 80px rgba(255,77,141,.55))">`, "left:745px;top:150px", i0 + 0.05, i0 + 0.9, i1 - 0.45, i1, "pop");
 add("back", `<div class="h" style="font-size:150px">EPYC <em>Jelly</em></div>`, "left:0;width:1920px;text-align:center;top:600px", i0 + 0.45, i0 + 1.1, i1 - 0.4, i1, "fade");
@@ -123,14 +129,56 @@ add("back", `<div class="h" style="font-size:120px">EPYC <em>Jelly</em></div>`, 
 add("back", `<p class="sub" style="font-size:44px">Free · No ads · No trackers · Open source</p>`, "left:0;width:1920px;text-align:center;top:500px", en0 + 0.55, en0 + 1.1, 99, 99, "fade");
 add("back", `<span class="play">${PLAY}Get it on Google Play</span>`, "left:0;width:1920px;text-align:center;top:620px", en0 + 0.8, en0 + 1.3, 99, 99, "pop");
 add("back", `<p class="sub" style="font-size:44px;font-weight:700;color:#F5F5F7">epycjelly.com</p>`, "left:0;width:1920px;text-align:center;top:810px", en0 + 1.1, en0 + 1.6, 99, 99, "fade");
+} else {
+// Vertical: words on top, devices in the middle, chips underneath
+const C = "left:0;width:1080px;text-align:center;";
+add("back", `<img src="${LOGO}" style="width:420px;filter:drop-shadow(0 30px 80px rgba(255,77,141,.55))">`, "left:330px;top:470px", i0 + 0.05, i0 + 0.9, i1 - 0.45, i1, "pop");
+add("back", `<div class="h" style="font-size:140px">EPYC <em>Jelly</em></div>`, C + "top:960px", i0 + 0.45, i0 + 1.1, i1 - 0.4, i1, "fade");
+add("back", `<p class="sub" style="font-size:44px">The Jellyfin player<br>for every screen</p>`, C + "top:1150px", i0 + 0.8, i0 + 1.4, i1 - 0.35, i1, "fade");
+
+headline(["Your library,", "*like the movies*"], "left:0;width:1080px;top:300px", 112, tv0 + 0.25, tv1 - 0.45);
+
+headline(["Everything,", "*at a glance*"], "left:0;width:1080px;top:250px", 112, de0 + 0.3, de1 - 0.45);
+sub("Quality, languages, resume, download", C + "top:500px", 40, de0 + 0.75, de1 - 0.4);
+chips(["4K", "HDR10", "Dolby Vision"], 0, 1400, de0 + 1.0, 0.11, de1 - 0.4, ["Dolby Vision"], true);
+chips(["Dolby Atmos", "5.1", "AV1"], 0, 1510, de0 + 1.3, 0.11, de1 - 0.4, ["Dolby Atmos"], true);
+
+headline(["A player", "that *does it all*"], "left:0;width:1080px;top:300px", 112, pl0 + 0.35, pl1 - 0.45);
+chips(["Subtitles", "Audio", "Quality"], 0, 1400, pl0 + 1.1, 0.12, pl1 - 0.45, [], true);
+chips(["Speed", "Chapters", "Skip intro"], 0, 1510, pl0 + 1.45, 0.12, pl1 - 0.45, ["Skip intro"], true);
+
+headline(["Find it", "*fast*"], "left:0;width:1080px;top:270px", 140, ta0 + 0.35, ta1 - 0.45);
+sub("Sort, filter by genre, jump to a letter", C + "top:1480px", 42, ta0 + 0.8, ta1 - 0.4);
+
+const half = mu0 + (mu1 - mu0) / 2;
+headline(["Your *music*,", "too"], "left:0;width:1080px;top:240px", 112, mu0 + 0.35, half - 0.35, "center", 0.1);
+sub("Albums, playlists, lyrics", C + "top:490px", 40, mu0 + 0.7, half - 0.35);
+headline(["*Offline*,", "for real"], "left:0;width:1080px;top:240px", 112, half + 0.1, mu1 - 0.45, "center", 0.1);
+sub("Original quality or lighter", C + "top:490px", 40, half + 0.4, mu1 - 0.4);
+
+headline(["One app.", "*Every screen.*"], "left:0;width:1080px;top:200px", 116, tr0 + 0.4, tr1 - 0.45, "center", 0.12);
+sub("Android TV · Google TV · Fire TV<br>Phone · Tablet", C + "top:1660px", 40, tr0 + 1.0, tr1 - 0.4);
+
+add("back", `<img src="${LOGO}" style="width:300px;filter:drop-shadow(0 20px 60px rgba(255,77,141,.5))">`, "left:390px;top:420px", en0 + 0.1, en0 + 0.8, 99, 99, "pop");
+add("back", `<div class="h" style="font-size:130px">EPYC <em>Jelly</em></div>`, C + "top:790px", en0 + 0.3, en0 + 0.9, 99, 99, "fade");
+add("back", `<p class="sub" style="font-size:42px">Free · No ads · No trackers<br>Open source</p>`, C + "top:980px", en0 + 0.55, en0 + 1.1, 99, 99, "fade");
+add("back", `<span class="play">${PLAY}Get it on Google Play</span>`, C + "top:1180px", en0 + 0.8, en0 + 1.3, 99, 99, "pop");
+add("back", `<p class="sub" style="font-size:44px;font-weight:700;color:#F5F5F7">epycjelly.com</p>`, C + "top:1380px", en0 + 1.1, en0 + 1.6, 99, 99, "fade");
+}
 
 function draw(t, layer) {
 	document.body.dataset.layer = layer;
 	// Background: three slow halos in the colours of the store pictures
 	const g = (id, x, y, w, h, c) => Object.assign(document.getElementById(id).style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, background: c });
-	g("g1", -260 + 120 * Math.sin(t * 0.35), -360 + 80 * Math.cos(t * 0.3), 1300, 900, "rgba(255,77,141,0.36)");
-	g("g2", 1100 + 140 * Math.cos(t * 0.28), -260 + 90 * Math.sin(t * 0.4), 1200, 850, "rgba(122,59,255,0.40)");
-	g("g3", 300 + 200 * Math.sin(t * 0.22), 640, 1500, 700, "rgba(26,43,54,0.95)");
+	if (V) {
+		g("g1", -420 + 100 * Math.sin(t * 0.35), -300 + 90 * Math.cos(t * 0.3), 1100, 1100, "rgba(255,77,141,0.36)");
+		g("g2", 380 + 120 * Math.cos(t * 0.28), -160 + 100 * Math.sin(t * 0.4), 1000, 1000, "rgba(122,59,255,0.40)");
+		g("g3", -200 + 160 * Math.sin(t * 0.22), 1200, 1500, 900, "rgba(26,43,54,0.95)");
+	} else {
+		g("g1", -260 + 120 * Math.sin(t * 0.35), -360 + 80 * Math.cos(t * 0.3), 1300, 900, "rgba(255,77,141,0.36)");
+		g("g2", 1100 + 140 * Math.cos(t * 0.28), -260 + 90 * Math.sin(t * 0.4), 1200, 850, "rgba(122,59,255,0.40)");
+		g("g3", 300 + 200 * Math.sin(t * 0.22), 640, 1500, 700, "rgba(26,43,54,0.95)");
+	}
 	for (const it of items) {
 		const visible = t >= it.a && t <= it.d;
 		it.el.style.display = visible ? "" : "none";

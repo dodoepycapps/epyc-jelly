@@ -43,7 +43,8 @@ for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         break
     except TypeError:
         pass
-sc.render.resolution_x, sc.render.resolution_y = STORY["width"], STORY["height"]
+V = os.environ.get("VERTICAL") == "1"  # 1080 x 1920 cut for Shorts, Reels, TikTok
+sc.render.resolution_x, sc.render.resolution_y = (STORY["height"], STORY["width"]) if V else (STORY["width"], STORY["height"])
 sc.render.fps = FPS
 sc.render.resolution_percentage = 100 * int(os.environ.get("SCALE", "1"))  # 2 = 4K
 # Screens seen at an angle shimmer without strong texture filtering
@@ -231,56 +232,110 @@ def visible(o, t0, t1):
                 for k in fc.keyframe_points:
                     k.interpolation = "CONSTANT"
 
-a, b = S["tv"]
-key(tv, a, (0.6, 6, -2.6), (-25, 10, 38))
-key(tv, a + 0.9, (0, -1.1, -0.2), (2, 0, -7), "SINE", "EASE_IN_OUT")
-key(tv, b - 0.05, (0, -1.4, -0.2), (0, 0, 5), "EXPO", "EASE_OUT")
-a, b = S["details"]
-key(tv, a + 0.7, (0.82, -0.1, -0.1), (0, 0, -22), "SINE", "EASE_IN_OUT")
-key(tv, b - 0.5, (0.8, -0.3, -0.1), (0, 0, -16), "EXPO", "EASE_IN")
-key(tv, b + 0.1, (5.5, 2, -0.3), (0, 0, -70))
-visible(tv, S["tv"][0], S["details"][1] + 0.1)
+if not V:
+    a, b = S["tv"]
+    key(tv, a, (0.6, 6, -2.6), (-25, 10, 38))
+    key(tv, a + 0.9, (0, -1.1, -0.2), (2, 0, -7), "SINE", "EASE_IN_OUT")
+    key(tv, b - 0.05, (0, -1.4, -0.2), (0, 0, 5), "EXPO", "EASE_OUT")
+    a, b = S["details"]
+    key(tv, a + 0.7, (0.82, -0.1, -0.1), (0, 0, -22), "SINE", "EASE_IN_OUT")
+    key(tv, b - 0.5, (0.8, -0.3, -0.1), (0, 0, -16), "EXPO", "EASE_IN")
+    key(tv, b + 0.1, (5.5, 2, -0.3), (0, 0, -70))
+    visible(tv, S["tv"][0], S["details"][1] + 0.1)
 
-a, b = S["player"]
-key(phone_land, a, (-0.4, 5, -3), (70, -40, 30), "BACK", "EASE_OUT")
-key(phone_land, a + 0.8, (0, -2.2, -0.05), (-6, -3, 0), "SINE", "EASE_IN_OUT")
-key(phone_land, b - 0.5, (0, -2.5, -0.05), (-3, 2, 6), "EXPO", "EASE_IN")
-key(phone_land, b, (-3.5, 0, 2.6), (30, 20, 60))
-visible(phone_land, a, b)
+    a, b = S["player"]
+    key(phone_land, a, (-0.4, 5, -3), (70, -40, 30), "BACK", "EASE_OUT")
+    key(phone_land, a + 0.8, (0, -2.2, -0.05), (-6, -3, 0), "SINE", "EASE_IN_OUT")
+    key(phone_land, b - 0.5, (0, -2.5, -0.05), (-3, 2, 6), "EXPO", "EASE_IN")
+    key(phone_land, b, (-3.5, 0, 2.6), (30, 20, 60))
+    visible(phone_land, a, b)
 
-a, b = S["tablet"]
-key(tablet, a, (4.5, 2, -1), (10, -10, -50))
-key(tablet, a + 0.8, (0.85, -1.2, -0.1), (0, 0, -14), "SINE", "EASE_IN_OUT")
-key(tablet, b - 0.5, (0.8, -1.4, -0.1), (0, 0, -8), "EXPO", "EASE_IN")
-key(tablet, b, (1, 0, -4.5), (40, 0, -10))
-visible(tablet, a, b)
+    a, b = S["tablet"]
+    key(tablet, a, (4.5, 2, -1), (10, -10, -50))
+    key(tablet, a + 0.8, (0.85, -1.2, -0.1), (0, 0, -14), "SINE", "EASE_IN_OUT")
+    key(tablet, b - 0.5, (0.8, -1.4, -0.1), (0, 0, -8), "EXPO", "EASE_IN")
+    key(tablet, b, (1, 0, -4.5), (40, 0, -10))
+    visible(tablet, a, b)
 
-a, b = S["music"]
-key(phone_music, a, (-3.2, 1, -3), (30, 0, 40))
-key(phone_music, a + 0.7, (-1.0, -2.6, -0.05), (0, 0, 18), "SINE", "EASE_IN_OUT")
-key(phone_music, b - 0.5, (-0.97, -2.75, -0.05), (2, 0, 12), "EXPO", "EASE_IN")
-key(phone_music, b + 0.05, (-1.8, 0, -4.5), (40, 0, 20))
-key(phone_dl, a + 0.15, (3.2, 1, -3), (30, 0, -40))
-key(phone_dl, a + 0.85, (1.0, -2.6, -0.05), (0, 0, -18), "SINE", "EASE_IN_OUT")
-key(phone_dl, b - 0.45, (0.97, -2.75, -0.05), (2, 0, -12), "EXPO", "EASE_IN")
-key(phone_dl, b + 0.1, (1.8, 0, -4.5), (40, 0, -20))
-visible(phone_music, a, b + 0.1)
-visible(phone_dl, a, b + 0.15)
+    a, b = S["music"]
+    key(phone_music, a, (-3.2, 1, -3), (30, 0, 40))
+    key(phone_music, a + 0.7, (-1.0, -2.6, -0.05), (0, 0, 18), "SINE", "EASE_IN_OUT")
+    key(phone_music, b - 0.5, (-0.97, -2.75, -0.05), (2, 0, 12), "EXPO", "EASE_IN")
+    key(phone_music, b + 0.05, (-1.8, 0, -4.5), (40, 0, 20))
+    key(phone_dl, a + 0.15, (3.2, 1, -3), (30, 0, -40))
+    key(phone_dl, a + 0.85, (1.0, -2.6, -0.05), (0, 0, -18), "SINE", "EASE_IN_OUT")
+    key(phone_dl, b - 0.45, (0.97, -2.75, -0.05), (2, 0, -12), "EXPO", "EASE_IN")
+    key(phone_dl, b + 0.1, (1.8, 0, -4.5), (40, 0, -20))
+    visible(phone_music, a, b + 0.1)
+    visible(phone_dl, a, b + 0.15)
 
-a, b = S["trio"]
-for o, d, pose in ((tv2, 0, ((0, 0.6, 0.0), (0, 0, 0))), (tablet2, 0.15, ((-1.75, -0.6, -0.4), (0, 0, 24))), (phone2, 0.3, ((2.0, -0.9, -0.45), (0, 0, -24)))):
-    loc, rot = pose
-    key(o, a + d, (loc[0], loc[1] + 1.5, loc[2] - 3.4), (45, 0, rot[2] * 1.6))
-    key(o, a + d + 0.8, loc, rot, "SINE", "EASE_IN_OUT")
-    key(o, b - 0.55 + d * 0.5, (loc[0], loc[1] - 0.2, loc[2]), (rot[0], rot[1], rot[2] * 0.8), "EXPO", "EASE_IN")
-    key(o, b + d * 0.5, (loc[0], loc[1], loc[2] - 4.5), (35, 0, rot[2]))
-    visible(o, a + d, b + 0.2)
+    a, b = S["trio"]
+    for o, d, pose in ((tv2, 0, ((0, 0.6, 0.0), (0, 0, 0))), (tablet2, 0.15, ((-1.75, -0.6, -0.4), (0, 0, 24))), (phone2, 0.3, ((2.0, -0.9, -0.45), (0, 0, -24)))):
+        loc, rot = pose
+        key(o, a + d, (loc[0], loc[1] + 1.5, loc[2] - 3.4), (45, 0, rot[2] * 1.6))
+        key(o, a + d + 0.8, loc, rot, "SINE", "EASE_IN_OUT")
+        key(o, b - 0.55 + d * 0.5, (loc[0], loc[1] - 0.2, loc[2]), (rot[0], rot[1], rot[2] * 0.8), "EXPO", "EASE_IN")
+        key(o, b + d * 0.5, (loc[0], loc[1], loc[2] - 4.5), (35, 0, rot[2]))
+        visible(o, a + d, b + 0.2)
 
-# The camera breathes a little all along, and steps back for the three screens
-for t, loc in ((0, (0, -7, 0)), (S["details"][0], (-0.08, -7, 0.02)), (S["player"][0], (0.05, -7, 0)), (S["tablet"][0], (-0.05, -7, 0.03)),
-               (S["trio"][0], (0, -7, 0)), (S["trio"][1], (0, -8.6, 0.05)), (S["duration"], (0, -8.6, 0.05))):
-    cam.location = loc
-    cam.keyframe_insert("location", frame=F(t))
+    # The camera breathes a little all along, and steps back for the three screens
+    for t, loc in ((0, (0, -7, 0)), (S["details"][0], (-0.08, -7, 0.02)), (S["player"][0], (0.05, -7, 0)), (S["tablet"][0], (-0.05, -7, 0.03)),
+                   (S["trio"][0], (0, -7, 0)), (S["trio"][1], (0, -8.6, 0.05)), (S["duration"], (0, -8.6, 0.05))):
+        cam.location = loc
+        cam.keyframe_insert("location", frame=F(t))
+
+else:
+    # Vertical (1080 x 1920): words on top, devices in the middle, chips below; the camera stands further back
+    a, b = S["tv"]
+    key(tv, a, (0.4, 6, -3.2), (-25, 10, 38))
+    key(tv, a + 0.9, (0, -1.5, -0.15), (2, 0, -7), "SINE", "EASE_IN_OUT")
+    key(tv, b - 0.05, (0, -1.8, -0.15), (0, 0, 5), "EXPO", "EASE_OUT")
+    a, b = S["details"]
+    key(tv, a + 0.7, (0, -1.1, -0.2), (0, 0, -18), "SINE", "EASE_IN_OUT")
+    key(tv, b - 0.5, (0, -1.3, -0.2), (0, 0, -12), "EXPO", "EASE_IN")
+    key(tv, b + 0.1, (5.5, 2, -0.3), (0, 0, -70))
+    visible(tv, S["tv"][0], S["details"][1] + 0.1)
+
+    a, b = S["player"]
+    key(phone_land, a, (-0.4, 5, -3.5), (70, -40, 30), "BACK", "EASE_OUT")
+    key(phone_land, a + 0.8, (0, -4.0, -0.05), (-6, -3, 0), "SINE", "EASE_IN_OUT")
+    key(phone_land, b - 0.5, (0, -4.3, -0.05), (-3, 2, 6), "EXPO", "EASE_IN")
+    key(phone_land, b, (-3.5, 0, 3.2), (30, 20, 60))
+    visible(phone_land, a, b)
+
+    a, b = S["tablet"]
+    key(tablet, a, (4.5, 2, -1), (10, -10, -50))
+    key(tablet, a + 0.8, (0, -3.7, -0.1), (0, 0, -12), "SINE", "EASE_IN_OUT")
+    key(tablet, b - 0.5, (0, -3.9, -0.1), (0, 0, -6), "EXPO", "EASE_IN")
+    key(tablet, b, (0.3, 0, -5.5), (40, 0, -10))
+    visible(tablet, a, b)
+
+    a, b = S["music"]
+    key(phone_music, a, (-3.2, 1, -3.5), (30, 0, 40))
+    key(phone_music, a + 0.7, (-0.5, -3.3, -0.4), (0, 0, 14), "SINE", "EASE_IN_OUT")
+    key(phone_music, b - 0.5, (-0.49, -3.45, -0.4), (2, 0, 9), "EXPO", "EASE_IN")
+    key(phone_music, b + 0.05, (-1.6, 0, -5.5), (40, 0, 20))
+    key(phone_dl, a + 0.15, (3.2, 1, -3.5), (30, 0, -40))
+    key(phone_dl, a + 0.85, (0.5, -3.3, -0.4), (0, 0, -14), "SINE", "EASE_IN_OUT")
+    key(phone_dl, b - 0.45, (0.49, -3.45, -0.4), (2, 0, -9), "EXPO", "EASE_IN")
+    key(phone_dl, b + 0.1, (1.6, 0, -5.5), (40, 0, -20))
+    visible(phone_music, a, b + 0.1)
+    visible(phone_dl, a, b + 0.15)
+
+    a, b = S["trio"]
+    for o, d, pose in ((tv2, 0, ((0, 0.6, 0.55), (0, 0, 0))), (tablet2, 0.15, ((-0.95, -0.6, -1.2), (0, 0, 20))), (phone2, 0.3, ((1.05, -1.2, -1.0), (0, 0, -20)))):
+        loc, rot = pose
+        key(o, a + d, (loc[0], loc[1] + 1.5, loc[2] - 4.2), (45, 0, rot[2] * 1.6))
+        key(o, a + d + 0.8, loc, rot, "SINE", "EASE_IN_OUT")
+        key(o, b - 0.55 + d * 0.5, (loc[0], loc[1] - 0.2, loc[2]), (rot[0], rot[1], rot[2] * 0.8), "EXPO", "EASE_IN")
+        key(o, b + d * 0.5, (loc[0], loc[1], loc[2] - 5.5), (35, 0, rot[2]))
+        visible(o, a + d, b + 0.2)
+
+    for t, loc in ((0, (0, -9, 0)), (S["details"][0], (-0.06, -9, 0.02)), (S["player"][0], (0.04, -9, 0)), (S["tablet"][0], (-0.04, -9, 0.03)),
+                   (S["trio"][0], (0, -9, 0)), (S["trio"][1], (0, -10.2, 0.05)), (S["duration"], (0, -10.2, 0.05))):
+        cam.location = loc
+        cam.keyframe_insert("location", frame=F(t))
+
 for fc in fcurves(cam):
     for k in fc.keyframe_points:
         k.interpolation, k.easing = "SINE", "EASE_IN_OUT"

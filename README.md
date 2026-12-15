@@ -1,57 +1,71 @@
 # EPYC Jelly
 
-Un client Jellyfin pour Android TV et Fire TV, pensé pour le salon : accueil dynamique, fond qui suit
-le titre survolé, extraits et musiques d'ambiance, lecture directe.
+**A polished Jellyfin player for Android TV, Google TV, Fire TV, phones and tablets.**
+Movies, shows, music and live TV from your own Jellyfin server, with a home screen that moves with you.
 
-Site : https://epycjelly.com
+Free · No ads · No trackers · Open source — [epycjelly.com](https://epycjelly.com)
 
-Projet personnel, non affilié à Jellyfin. L'interface s'inspire du thème
-[Abyss](https://github.com/AumGupta/abyss-jellyfin) pour Jellyfin Web.
+![The home screen: the backdrop follows the highlighted title](store/video/out/home.gif)
 
-## Installer
+## Get it
 
-Télécharge le fichier `.apk` de la [dernière version](../../releases/latest) et ouvre-le sur l'appareil
-(il faut autoriser l'installation d'applications inconnues). L'app propose ensuite elle-même les
-mises à jour.
+- **Phone, tablet, Android TV, Google TV**: [Google Play](https://play.google.com/store/apps/details?id=app.epyc.jelly)
+- **Fire TV Stick**: install the free *Downloader* app from the Amazon Appstore, then type the code **8494736**
+  (or `epycjelly.com/tv`). The app then offers its own updates.
+- **Any Android device**: the `.apk` of the [latest release](../../releases/latest).
 
-Au premier lancement : adresse du serveur Jellyfin, puis identifiant et mot de passe, ou le code de
-connexion rapide à valider depuis un autre appareil.
+On first launch: the address of your Jellyfin server, then your username and password, or a Quick Connect
+code approved from another device. EPYC Jelly brings no content: it plays what is on your server.
 
-## Ce que fait l'app
+## What it does
 
-- Accueil avec « Continuer à regarder », ajouts récents par bibliothèque, fond et extrait du titre survolé
-- Fiches films et séries, saisons, épisodes, distribution, titres similaires
-- Bibliothèques avec tri, filtres et genres ; recherche
-- Lecteur : lecture directe ou transcodage, pistes audio, sous-titres (ASS compris), saut d'intro,
-  épisode suivant, fréquence d'écran adaptée au film, explication du transcodage
-- Badges qualité (4K, Dolby Vision, Atmos…) et langues disponibles
-- Réglages : qualité maximale, langues préférées, taille et fond des sous-titres, ambiance
+| | |
+|---|---|
+| ![Details page](store/video/out/details.gif) | ![Player](store/video/out/player.gif) |
+| ![Library](store/video/out/library.gif) | |
 
-Pas encore là : TV en direct, musique, SyncPlay, mise en page téléphone.
+- **Home**: continue watching, next up, recently added per library; the backdrop, a preview or the theme music of
+  the highlighted title
+- **Library**: movies, shows, collections, music, home videos and photos, with sort, filters, genres and search as you type
+- **Player**: direct play first (4K, HDR10, Dolby Vision, Atmos, HEVC, AV1), audio and subtitle tracks (ASS included),
+  chapters, skip intro, next episode, display refresh rate matched to the film, and a plain-words reason when the
+  server has to transcode
+- **Live TV** with guide, **music** in the background (albums, artists, playlists, lyrics, instant mix)
+- **Downloads** for offline viewing, in original quality or lighter; offline progress reported to the server later
+- **Watch together** (SyncPlay), **Chromecast**, several accounts and servers, Quick Connect
+- English, French, Spanish and German
 
-## Compiler
+## Build
 
-Il faut un JDK 21 et le SDK Android (plateforme 37). `local.properties` (non versionné) contient :
+JDK 21 and the Android SDK (platform 37). `local.properties` (not versioned) holds:
 
 ```properties
-sdk.dir=<chemin du SDK Android>
-# facultatif : sorties de build hors du dossier source
-epyc.buildRoot=<dossier>
-# facultatif : clé de signature des versions publiées
-epyc.keystore=<fichier>
-epyc.keystorePassword=<mot de passe>
+sdk.dir=<Android SDK path>
+# optional: build outputs outside the source folder
+epyc.buildRoot=<folder>
+# optional: signing keys of the published builds
+epyc.keystore=<file>
+epyc.keystorePassword=<password>
 epyc.keyAlias=<alias>
-epyc.keyPassword=<mot de passe>
+epyc.keyPassword=<password>
 ```
 
 ```sh
-./gradlew dist    # produit dist/EPYC-Jelly-<version>.apk
+./gradlew dist       # direct flavour, with its own updater: dist/EPYC-Jelly-<version>.apk
+./gradlew distPlay   # Google Play flavour: dist/EPYC-Jelly-<version>-play.aab
 ```
 
-Le logo se régénère avec `design/build-assets.sh --render` (Blender et Chrome requis).
+The logo is rebuilt with `design/build-assets.sh --render` (Blender and Chrome needed). The demo video and GIFs
+come from `store/video/record.sh` and `store/video/make.sh`.
 
 ## Licence
 
-GPL-2.0, voir [LICENSE](LICENSE). Le dossier `app/src/main/kotlin/app/epyc/jelly/playback/profile`
-reprend du code de [jellyfin-androidtv](https://github.com/jellyfin/jellyfin-androidtv) (GPL-2.0).
-La police Google Sans Flex est distribuée sous licence SIL OFL, voir `licenses/`.
+GPL-2.0, see [LICENSE](LICENSE). `app/src/main/kotlin/app/epyc/jelly/playback/profile` reuses code from
+[jellyfin-androidtv](https://github.com/jellyfin/jellyfin-androidtv) (GPL-2.0). The interface is inspired by the
+[Abyss](https://github.com/AumGupta/abyss-jellyfin) theme for Jellyfin Web. The Google Sans Flex font is under the
+SIL OFL, see `licenses/`.
+
+Pictures and videos show open movies by Blender Studio (Sintel, Cosmos Laundromat, Caminandes, Tears of Steel…),
+© Blender Foundation, CC BY — [studio.blender.org](https://studio.blender.org).
+
+EPYC Jelly is an independent project, not affiliated with the Jellyfin project.

@@ -1,0 +1,31 @@
+# Weekly pull requests when a library the app uses has a new version.
+# Jellyfin pieces get their own group so they stand out from the rest.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 5
+    groups:
+      jellyfin:
+        patterns:
+          - "org.jellyfin*"
+      androidx:
+        patterns:
+          - "androidx.*"
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.kotlinx*"
+      others:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "org.jellyfin*"
+          - "androidx.*"
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.kotlinx*"

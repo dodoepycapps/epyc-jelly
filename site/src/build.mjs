@@ -13,6 +13,9 @@ const DOWNLOADER_CODE = "8494736";
 const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const GITHUB = "https://github.com/dodoepycapps/epyc-jelly";
 const KOFI = "https://ko-fi.com/dodoepycapps";
+// The 32 s promo film (store/video/promo), on the Epyc Apps YouTube channel since 15 Dec 2026
+const YT_ID = "6jH9v43R6I4";
+const YT_CHANNEL = "https://www.youtube.com/channel/UCyv81RSQ1IGLaiDK7hYYebw";
 // The privacy policy lives on the site, one page per language (the address given to Google Play)
 const PRIVACY_EN = "/privacy/";
 const PRIVACY_FR = "/fr/confidentialite/";
@@ -100,6 +103,10 @@ const T = {
 		heroAlt: "EPYC Jelly home screen on a TV, showing Sintel and the Continue watching row",
 		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Direct play", "Subtitles", "Chapters", "Skip intro", "Chromecast", "Quick Connect", "Live TV", "Trailers"],
 		screensEyebrow: "Android TV · Google TV · Fire TV · Phone · Tablet",
+		videoEyebrow: "32 seconds",
+		videoTitle: "See it in action.",
+		videoPlay: "Play the EPYC Jelly video",
+		videoName: "EPYC Jelly – The Jellyfin player for Android TV, Google TV, Fire TV, phone & tablet",
 		steps: [
 			["Made for the big screen.", "A home screen that moves with you: the backdrop, a preview or the theme music of the highlighted title, and every row at the press of a remote."],
 			["Just as at home on a tablet.", "The same app lays itself out for the couch: larger shelves, touch everywhere, and the same library."],
@@ -167,6 +174,10 @@ const T = {
 		heroAlt: "L'accueil d'EPYC Jelly sur une TV, avec Sintel et la rangée Continuer à regarder",
 		formats: ["4K", "HDR10", "Dolby Vision", "Dolby Atmos", "HEVC", "AV1", "5.1", "Lecture directe", "Sous-titres", "Chapitres", "Passer l'intro", "Chromecast", "Quick Connect", "TV en direct", "Bandes-annonces"],
 		screensEyebrow: "Android TV · Google TV · Fire TV · Téléphone · Tablette",
+		videoEyebrow: "32 secondes",
+		videoTitle: "À voir en action.",
+		videoPlay: "Lire la vidéo d'EPYC Jelly",
+		videoName: "EPYC Jelly – Le lecteur Jellyfin pour Android TV, Google TV, Fire TV, téléphone et tablette",
 		steps: [
 			["Pensé pour le grand écran.", "Un accueil vivant : le fond, l'extrait ou la musique du titre survolé, et chaque rangée à portée de télécommande."],
 			["Aussi à l'aise sur tablette.", "La même application se met en page pour le canapé : de grandes rangées, du tactile partout, la même médiathèque."],
@@ -251,7 +262,20 @@ function page(lang) {
 			installUrl: PLAY,
 			screenshot: SITE + img("tv-01-home"),
 			image: `${SITE}/assets/img/logo.webp`,
-			sameAs: [GITHUB, PLAY, KOFI],
+			sameAs: [GITHUB, PLAY, KOFI, YT_CHANNEL],
+		},
+		// The promo film, so Google can show it in video results
+		{
+			"@context": "https://schema.org",
+			"@type": "VideoObject",
+			name: t.videoName,
+			description: t.description,
+			thumbnailUrl: [`${SITE}/assets/img/video-poster.webp`, `https://i.ytimg.com/vi/${YT_ID}/maxresdefault.jpg`],
+			uploadDate: "2026-12-15T18:20:00+01:00",
+			duration: "PT32S",
+			embedUrl: `https://www.youtube.com/embed/${YT_ID}`,
+			url: `https://www.youtube.com/watch?v=${YT_ID}`,
+			publisher: { "@type": "Organization", name: "Epyc Apps", url: SITE + "/" },
 		},
 		{
 			"@context": "https://schema.org",
@@ -332,6 +356,14 @@ ${langMenu(lang, { en: T.en.path, fr: T.fr.path })}
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="track">${[...t.formats, ...t.formats].map((f, i) => `<span${i % 4 === 0 ? ' class="hot"' : ""}>${esc(f)}</span>`).join("")}</div></div>
+
+<section class="band black video" id="video">
+<div class="wrap">
+<p class="eyebrow reveal">${esc(t.videoEyebrow)}</p>
+<h2 class="h2 reveal">${esc(t.videoTitle)}</h2>
+<button class="yt reveal" type="button" data-id="${YT_ID}" aria-label="${esc(t.videoPlay)}"><img src="/assets/img/video-poster.webp" srcset="/assets/img/video-poster-800.webp 800w, /assets/img/video-poster.webp 1600w" sizes="(max-width: 1200px) 92vw, 1100px" width="1600" height="900" loading="lazy" alt=""><span class="yt-play" aria-hidden="true"></span></button>
+</div>
+</section>
 
 <section class="screens" id="screens">
 <div class="pin">

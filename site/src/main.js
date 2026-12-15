@@ -10,6 +10,17 @@
 	}, { rootMargin: "0px 0px -12% 0px" });
 	$$(".reveal").forEach((el) => io.observe(el));
 
+	// The promo film: a still until clicked, then the YouTube player (no-cookie domain, nothing loaded before)
+	$$(".yt").forEach((b) => b.addEventListener("click", () => {
+		const f = document.createElement("iframe");
+		f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0&modestbranding=1`;
+		f.title = b.getAttribute("aria-label");
+		f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+		f.allowFullscreen = true;
+		b.replaceWith(Object.assign(document.createElement("div"), { className: "yt on" }));
+		document.querySelector(".yt.on").appendChild(f);
+	}));
+
 	// Everything tied to the scroll runs in one frame callback
 	const tv = document.querySelector(".tv");
 	const story = document.querySelector(".screens");

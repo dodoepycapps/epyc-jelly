@@ -329,3 +329,12 @@ footer a:hover { text-decoration: underline; }
 	.reveal { opacity: 1; transform: none; filter: none; }
 	.tv { transform: none; }
 }
+
+/* The promo film: a still with a play button, swapped for the player on click */
+.video .wrap { display: grid; justify-items: center; text-align: center; }
+.video .h2 { margin-inline: auto; margin-bottom: clamp(28px, 4vw, 48px); }
+.yt { position: relative; display: block; width: min(1100px, 100%); aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 22px; overflow: hidden; cursor: pointer; background: #0B0C12; box-shadow: 0 40px 120px rgba(255, 77, 141, .18), 0 0 0 1px rgba(255, 255, 255, .08); }
+.yt img, .yt iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.yt-play { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(90deg, #FF5C9A, #9B4DFF); box-shadow: 0 20px 60px rgba(255, 77, 141, .45); transition: transform .25s; }
+.yt-play::after { content: ""; position: absolute; left: 39px; top: 30px; border-left: 30px solid #fff; border-top: 18px solid transparent; border-bottom: 18px solid transparent; }
+.yt:hover .yt-play, .yt:focus-visible .yt-play { transform: scale(1.08); }

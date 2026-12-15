@@ -18,4 +18,5 @@ Dans l'app : SDK `jellyfin-sdk` 1.8.12, `jellyfin-androidx-media` 1.9.0+1 (voir 
 
 ## 2026-12-15 — point de départ
 
-- **À faire** : l'app utilise le SDK 1.8.12 alors que la 1.9.4 est sortie (avec le serveur 12.4). Passer en 1.9.x, vérifier ce qui change, tester contre le serveur de démo.
+- **SDK 1.9.x** : l'app reste en 1.8.12. La 1.9.0 exige un serveur Jellyfin 12.0+ (plus compatible 10.11), et l'app officielle jellyfin-androidtv 0.20.2 reste elle aussi en 1.8.12 pour garder les serveurs 10.11. La 1.8.12 marche avec un serveur 12.4.
+- **À surveiller** : le jour où jellyfin-androidtv passe en SDK 1.9 (ou exige 12.0), migrer aussi, avec un message clair pour les serveurs trop anciens.

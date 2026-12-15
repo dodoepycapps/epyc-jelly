@@ -21,11 +21,11 @@ lecture. Tout le reste s'appuie dessus.
 
 ## Phase 0 — Préparer (avant que Play soit public)
 
-- [ ] **Vidéo de démo** 30–60 s, en 16:9 (Reddit, YouTube, site) + une version verticale 9:16 de 15–30 s (Shorts, TikTok, Reels).
+- [x] **Vidéo de démo** (faite le 15/12 : `store/video/out/`, muette) 30–60 s, en 16:9 (Reddit, YouTube, site) + une version verticale 9:16 de 15–30 s (Shorts, TikTok, Reels).
       Bibliothèque de démo uniquement : jamais les sources TV en direct de test, jamais de contenu piraté reconnaissable
       (affiches de films récents = risque ; préférer des films du domaine public / Blender Open Movies).
-- [ ] 3–4 **GIF** courts (survol + fond, lecteur, Fire TV) pour les posts et le README GitHub.
-- [ ] **README GitHub à jour** (il dit encore « pas de TV en direct, musique, mise en page téléphone » : faux aujourd'hui),
+- [x] 3–4 **GIF** courts (survol + fond, lecteur, Fire TV) pour les posts et le README GitHub.
+- [x] **README GitHub à jour** (il dit encore « pas de TV en direct, musique, mise en page téléphone » : faux aujourd'hui),
       en anglais, avec le GIF en tête, le bouton Play et le code Downloader.
 - [ ] **Page presse** sur le site (`/press`) : logo, captures, vidéo, texte de 3 lignes et contact. Les journalistes et
       créateurs piochent dedans.

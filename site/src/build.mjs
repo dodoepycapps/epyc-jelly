@@ -14,7 +14,7 @@ const PLAY = "https://play.google.com/store/apps/details?id=app.epyc.jelly";
 const GITHUB = "https://github.com/dodoepycapps/epyc-jelly";
 const KOFI = "https://ko-fi.com/dodoepycapps";
 // The 32 s promo film (store/video/promo), on the Epyc Apps YouTube channel since 15 Dec 2026
-const YT_ID = "6jH9v43R6I4";
+const YT_ID = "6jH9v43R6l4";
 const YT_CHANNEL = "https://www.youtube.com/channel/UCyv81RSQ1IGLaiDK7hYYebw";
 // The privacy policy lives on the site, one page per language (the address given to Google Play)
 const PRIVACY_EN = "/privacy/";

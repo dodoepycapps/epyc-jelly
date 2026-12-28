@@ -75,6 +75,17 @@ private val hlsFmp4AudioCodecs = arrayOf(
 	Codec.Audio.DTS,
 )
 
+private val doviRangeTypes = setOf(
+	VideoRangeType.DOVI,
+	VideoRangeType.DOVI_WITH_HDR10,
+	VideoRangeType.DOVI_WITH_HLG,
+	VideoRangeType.DOVI_WITH_SDR,
+	VideoRangeType.DOVI_WITH_EL,
+	VideoRangeType.DOVI_WITH_HDR10_PLUS,
+	VideoRangeType.DOVI_WITH_ELHDR10_PLUS,
+	VideoRangeType.DOVI_INVALID,
+)
+
 fun createDeviceProfile(
 	mediaTest: MediaCodecCapabilitiesTest,
 	maxBitrate: Int,
@@ -497,37 +508,42 @@ fun createDeviceProfile(
 		}
 	} - forceEnabledHdr + forceDisabledHdr
 
-	// Note: The codec profiles use a workaround to create correct behavior
-	// The notEquals condition will always fail the ConditionProcessor test in the server so we use applyConditions to only have the codec
-	// profile be active when the media in question uses one of the unsupported range types. The server will then use the value of the
-	// notEquals in the StreamBuilder to create a correct transcode pipeline
+	// The server needs the range types this device plays, not the ones it can't: with only an exclude list
+	// it never learnt that Dolby Vision plays here, and sent an SDR transcode as soon as direct play failed
+	// (an unsupported audio track or PGS subtitles, say) instead of remuxing and keeping the DV layer.
+	// Same change as jellyfin-androidtv #6062.
+	val supportedRangeTypesAv1 = VideoRangeType.entries - VideoRangeType.UNKNOWN - unsupportedRangeTypesAv1
+	val supportedRangeTypesHevc = VideoRangeType.entries - VideoRangeType.UNKNOWN - unsupportedRangeTypesHevc
 
 	// Codecs
 	// AV1
-	if (unsupportedRangeTypesAv1.isNotEmpty()) codecProfile {
+	codecProfile {
 		type = CodecType.VIDEO
 		codec = Codec.Video.AV1
 
 		conditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE notEquals unsupportedRangeTypesAv1.joinToString("|") { it.serialName }
-		}
-
-		applyConditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection unsupportedRangeTypesAv1.map { it.serialName }
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection supportedRangeTypesAv1.map { it.serialName }
 		}
 	}
 
 	// HEVC
-	if (unsupportedRangeTypesHevc.isNotEmpty()) codecProfile {
+	codecProfile {
 		type = CodecType.VIDEO
 		codec = Codec.Video.HEVC
 
 		conditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE notEquals unsupportedRangeTypesHevc.joinToString("|") { it.serialName }
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection supportedRangeTypesHevc.map { it.serialName }
 		}
+	}
 
-		applyConditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection unsupportedRangeTypesHevc.map { it.serialName }
+	// The player can't detect Dolby Vision in MPEG-TS: without it there, the server picks fMP4 for a DV remux
+	if (VideoRangeType.DOVI in supportedRangeTypesHevc) codecProfile {
+		type = CodecType.VIDEO
+		codec = Codec.Video.HEVC
+		container = Codec.Container.TS
+
+		conditions {
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection (supportedRangeTypesHevc - doviRangeTypes).map { it.serialName }
 		}
 	}
 

@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,8 +122,10 @@ fun DetailsScreen(id: UUID) {
 	var showTechnical by remember { mutableStateOf(false) }
 	val listState = rememberLazyListState()
 
-	// (Re)loaded every time the screen is shown so progress is fresh after playback
-	LaunchedEffect(id, nav.dataVersion) {
+	// Reloaded every time the screen is shown so progress is fresh after playback, and once more when
+	// the server has recorded the end of a playback (see Jelly.playbackReported)
+	val playbackReported by app.epyc.jelly.data.Jelly.playbackReported.collectAsState()
+	LaunchedEffect(id, nav.dataVersion, playbackReported) {
 		runCatching {
 			val loaded = Repo.item(id)
 			item = loaded
@@ -132,7 +135,16 @@ fun DetailsScreen(id: UUID) {
 			val seriesId = if (loaded.type == BaseItemKind.SERIES) loaded.id else loaded.seriesId
 			if (seriesId != null) {
 				seasons = Repo.seasons(seriesId)
-				if (loaded.type == BaseItemKind.SERIES) nextUp = Repo.nextUpFor(seriesId)
+				if (loaded.type == BaseItemKind.SERIES) {
+					val previous = nextUp
+					nextUp = Repo.nextUpFor(seriesId)
+					// The episode to watch moved on (an episode was just finished): the list follows it,
+					// into the next season when that one was the last of its season
+					val next = nextUp
+					if (previous != null && next != null && next.id != previous.id && next.seasonId != null) {
+						selectedSeason = next.seasonId
+					}
+				}
 				if (selectedSeason == null) {
 					selectedSeason = loaded.seasonId ?: nextUp?.seasonId ?: seasons.firstOrNull()?.id
 				}
@@ -151,7 +163,7 @@ fun DetailsScreen(id: UUID) {
 
 	val current = item
 	val seriesId = current?.let { if (it.type == BaseItemKind.SERIES) it.id else it.seriesId }
-	LaunchedEffect(seriesId, selectedSeason, nav.dataVersion) {
+	LaunchedEffect(seriesId, selectedSeason, nav.dataVersion, playbackReported) {
 		val season = selectedSeason
 		if (seriesId != null && season != null) {
 			episodes = runCatching { Repo.episodes(seriesId, season) }.getOrDefault(emptyList())
@@ -311,7 +323,8 @@ fun DetailsScreen(id: UUID) {
 				items(episodes, key = { "ep-${it.id}" }) { episode ->
 					EpisodeRow(
 						episode = episode,
-						isCurrent = episode.id == current.id,
+						// On a show's page, the episode the play button starts stands out in the list
+						isCurrent = episode.id == current.id || (current.type == BaseItemKind.SERIES && episode.id == nextUp?.id),
 						onFocused = { highlightedEpisode = episode },
 						onClick = { if (current.type == BaseItemKind.EPISODE) nav.replace(Screen.Details(episode.id)) else nav.push(Screen.Details(episode.id)) },
 						onLongClick = { nav.menuItem = episode },

@@ -15,45 +15,36 @@ data class MediaBadges(
 	val isEmpty get() = video.isEmpty() && audio == null && audioLanguages.isEmpty() && subtitleLanguages.isEmpty()
 }
 
-private val flags = mapOf(
-	"fr" to "🇫🇷", "fre" to "🇫🇷", "fra" to "🇫🇷",
-	"en" to "🇬🇧", "eng" to "🇬🇧",
-	"ja" to "🇯🇵", "jpn" to "🇯🇵",
-	"es" to "🇪🇸", "spa" to "🇪🇸",
-	"de" to "🇩🇪", "ger" to "🇩🇪", "deu" to "🇩🇪",
-	"it" to "🇮🇹", "ita" to "🇮🇹",
-	"pt" to "🇵🇹", "por" to "🇵🇹",
-	"ko" to "🇰🇷", "kor" to "🇰🇷",
-	"zh" to "🇨🇳", "chi" to "🇨🇳", "zho" to "🇨🇳",
-	"ru" to "🇷🇺", "rus" to "🇷🇺",
-	"nl" to "🇳🇱", "dut" to "🇳🇱", "nld" to "🇳🇱",
-	"ar" to "🇸🇦", "ara" to "🇸🇦",
-	"sv" to "🇸🇪", "swe" to "🇸🇪",
-	"da" to "🇩🇰", "dan" to "🇩🇰",
-	"no" to "🇳🇴", "nor" to "🇳🇴",
-	"pl" to "🇵🇱", "pol" to "🇵🇱",
-	"tr" to "🇹🇷", "tur" to "🇹🇷",
-	"hi" to "🇮🇳", "hin" to "🇮🇳",
-	"bg" to "🇧🇬", "bul" to "🇧🇬",
-	"cs" to "🇨🇿", "cze" to "🇨🇿", "ces" to "🇨🇿",
-	"fi" to "🇫🇮", "fin" to "🇫🇮",
-	"el" to "🇬🇷", "gre" to "🇬🇷", "ell" to "🇬🇷",
-	"he" to "🇮🇱", "heb" to "🇮🇱",
-	"hu" to "🇭🇺", "hun" to "🇭🇺",
-	"id" to "🇮🇩", "ind" to "🇮🇩",
-	"ro" to "🇷🇴", "rum" to "🇷🇴", "ron" to "🇷🇴",
-	"sk" to "🇸🇰", "slo" to "🇸🇰", "slk" to "🇸🇰",
-	"th" to "🇹🇭", "tha" to "🇹🇭",
-	"uk" to "🇺🇦", "ukr" to "🇺🇦",
-	"vi" to "🇻🇳", "vie" to "🇻🇳",
-	"hr" to "🇭🇷", "hrv" to "🇭🇷",
+/** ISO 639-2 codes (as Jellyfin gives them) to the two-letter ISO 639-1 code. */
+private val twoLetter = mapOf(
+	"fre" to "fr", "fra" to "fr", "eng" to "en", "jpn" to "ja", "spa" to "es", "ger" to "de", "deu" to "de",
+	"ita" to "it", "por" to "pt", "kor" to "ko", "chi" to "zh", "zho" to "zh", "rus" to "ru", "dut" to "nl",
+	"nld" to "nl", "ara" to "ar", "swe" to "sv", "dan" to "da", "nor" to "no", "pol" to "pl", "tur" to "tr",
+	"hin" to "hi", "bul" to "bg", "cze" to "cs", "ces" to "cs", "fin" to "fi", "gre" to "el", "ell" to "el",
+	"heb" to "he", "hun" to "hu", "ind" to "id", "rum" to "ro", "ron" to "ro", "slo" to "sk", "slk" to "sk",
+	"tha" to "th", "ukr" to "uk", "vie" to "vi", "hrv" to "hr",
 )
 
-/** Flag for a language code, or the code itself in capitals when there is no obvious flag. */
-fun languageFlag(language: String?): String? {
+/** The country whose flag stands for a language. */
+private val languageCountry = mapOf(
+	"fr" to "FR", "en" to "GB", "ja" to "JP", "es" to "ES", "de" to "DE", "it" to "IT", "pt" to "PT",
+	"ko" to "KR", "zh" to "CN", "ru" to "RU", "nl" to "NL", "ar" to "SA", "sv" to "SE", "da" to "DK",
+	"no" to "NO", "pl" to "PL", "tr" to "TR", "hi" to "IN", "bg" to "BG", "cs" to "CZ", "fi" to "FI",
+	"el" to "GR", "he" to "IL", "hu" to "HU", "id" to "ID", "ro" to "RO", "sk" to "SK", "th" to "TH",
+	"uk" to "UA", "vi" to "VN", "hr" to "HR",
+)
+
+/** Two-letter code of a language ("fr", "en"…), or the server's own code when it has no short form; null when unknown. */
+fun languageKey(language: String?): String? {
 	val code = language?.lowercase()?.takeIf { it.isNotBlank() && it != "und" } ?: return null
-	return flags[code] ?: code.uppercase()
+	return twoLetter[code] ?: code
 }
+
+/** Country of the flag drawn for a language, or null when no flag stands for it. */
+fun languageFlagCountry(language: String?): String? = languageKey(language)?.let { languageCountry[it] }
+
+/** Short plain label of a language for lines of text: "FR", "EN", "JA"… */
+fun languageFlag(language: String?): String? = languageKey(language)?.uppercase()
 
 fun MediaStream.resolutionLabel(): String? {
 	val w = width ?: 0
@@ -140,8 +131,8 @@ fun BaseItemDto.mediaBadges(): MediaBadges? {
 	return MediaBadges(
 		video = listOfNotNull(video?.resolutionLabel(), video?.dynamicRangeLabel()),
 		audio = bestAudio?.soundLabel(),
-		audioLanguages = audios.mapNotNull { languageFlag(it.language) }.distinct().take(6),
-		subtitleLanguages = subtitles.mapNotNull { languageFlag(it.language) }.distinct().take(6),
+		audioLanguages = audios.mapNotNull { languageKey(it.language) }.distinct().take(6),
+		subtitleLanguages = subtitles.mapNotNull { languageKey(it.language) }.distinct().take(6),
 	).takeUnless { it.isEmpty }
 }
 

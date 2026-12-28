@@ -611,7 +611,13 @@ fun PlayerScreen(itemId: UUID, fromStart: Boolean, syncStartTicks: Long? = null)
 					verticalAlignment = Alignment.CenterVertically,
 					modifier = Modifier.width(360.dp).glassPanel().background(PanelFill).padding(10.dp),
 				) {
-					NetImage(Img.landscape(next, 320), Modifier.width(130.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)))
+					// The show's poster says at once what comes next; an episode's own still is often a random frame
+					val poster = Img.poster(next, 300)
+					if (poster != null) {
+						NetImage(poster, Modifier.width(64.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)))
+					} else {
+						NetImage(Img.landscape(next, 320), Modifier.width(130.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)))
+					}
 					Column(Modifier.padding(start = 14.dp)) {
 						T(str(R.string.next_episode), style = Type.Caption, color = Abyss.TextFaint)
 						T(listOfNotNull(next.episodeCode(), next.name).joinToString(" — "), style = Type.BodyStrong, maxLines = 2)

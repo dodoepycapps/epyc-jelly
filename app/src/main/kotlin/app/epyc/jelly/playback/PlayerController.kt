@@ -802,6 +802,7 @@ class PlayerController(context: Context, private val scope: CoroutineScope) : Sy
 		exo.release()
 		if (info != null) GlobalScope.launch(Dispatchers.IO) {
 			runCatching { api.playStateApi.reportPlaybackStopped(info) }
+			app.epyc.jelly.data.Jelly.playbackReported.value++
 		}
 	}
 

@@ -55,6 +55,13 @@ object Jelly {
 	private val _session = MutableStateFlow<Session?>(null)
 	val session: StateFlow<Session?> get() = _session
 
+	/**
+	 * Grows once the server has recorded the end of a playback. The stop is reported in the background
+	 * while the viewer is already back on the previous screen, so a show's page that reloaded at once
+	 * would still get the episode just watched as the next one: it reloads again on this signal.
+	 */
+	val playbackReported = MutableStateFlow(0)
+
 	/** Every account signed in on this device. Observable. */
 	var accounts by mutableStateOf<List<Account>>(emptyList())
 		private set

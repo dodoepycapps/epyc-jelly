@@ -582,7 +582,7 @@ fun MediaBadgeRow(item: BaseItemDto, modifier: Modifier = Modifier) {
 		badges.audio?.let { QualityBadge(it) }
 		if (badges.audioLanguages.isNotEmpty()) {
 			Icon(Icons.AutoMirrored.Rounded.VolumeUp, tint = Abyss.TextDim, size = 15.dp, modifier = Modifier.padding(start = 6.dp))
-			T(badges.audioLanguages.joinToString(" "), style = Type.Body, color = Abyss.Text, maxLines = 1)
+			badges.audioLanguages.forEach { LanguageFlag(it) }
 		}
 	}
 }

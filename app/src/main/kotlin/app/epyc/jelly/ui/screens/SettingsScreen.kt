@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +131,17 @@ fun ItemMenu(item: BaseItemDto) {
 				nav.downloadTarget = target
 			})
 		}
+		val row = when {
+			HomeStore.continueWatching.any { it.id == item.id } -> str(R.string.continue_watching)
+			HomeStore.nextUp.any { it.id == item.id } -> str(R.string.next_up)
+			else -> null
+		}
+		if (row != null) add(Option(str(R.string.remove_from_row, row), Icons.Rounded.VisibilityOff) {
+			HomeStore.takeOutInBackground(item) { key ->
+				close()
+				nav.current.focus.wanted = key
+			}
+		})
 		add(Option(if (played) str(R.string.mark_as_unwatched) else str(R.string.mark_as_watched), Icons.Rounded.Check) {
 			scope.launch {
 				runCatching { Repo.setPlayed(item.id, !played) }

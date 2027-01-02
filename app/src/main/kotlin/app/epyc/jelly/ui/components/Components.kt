@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -98,6 +99,9 @@ class FocusMemory {
 
 	/** True once the screen gave its initial focus to the element that asked for it. */
 	var initialised: Boolean = false
+
+	/** Key of an element asked to take the focus while the screen is already open. */
+	var wanted by androidx.compose.runtime.mutableStateOf<String?>(null)
 }
 
 val LocalFocusMemory = compositionLocalOf { FocusMemory() }
@@ -202,6 +206,20 @@ fun Focusable(
 				if (focused) return@LaunchedEffect
 			}
 		}
+	}
+
+	val wanted = focusKey != null && memory.wanted == focusKey
+	LaunchedEffect(wanted) {
+		if (!wanted) return@LaunchedEffect
+		repeat(8) {
+			runCatching { requester.requestFocus() }
+			delay(60)
+			if (focused) {
+				memory.wanted = null
+				return@LaunchedEffect
+			}
+		}
+		memory.wanted = null
 	}
 
 	Box(

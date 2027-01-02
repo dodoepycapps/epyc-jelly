@@ -495,4 +495,9 @@
 	<string name="refresh_action">Jetzt</string>
 	<string name="refreshing">Wird aktualisiert…</string>
 	<string name="no_app_for_trailer">Keine App auf diesem Gerät kann den Trailer abspielen (YouTube wird benötigt)</string>
+	<string name="download_language">Audiosprache</string>
+	<string name="download_language_only">Die Datei behält nur diese Sprache</string>
+	<string name="download_language_first">Zuerst abgespielte Sprache</string>
+	<string name="language_in_episodes">In %1$d von %2$d Folgen</string>
+	<string name="remove_from_row">Aus „%1$s“ entfernen</string>
 </resources>

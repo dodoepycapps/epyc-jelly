@@ -496,4 +496,9 @@
 	<string name="refresh_action">Now</string>
 	<string name="refreshing">Refreshing…</string>
 	<string name="no_app_for_trailer">No app on this device can play the trailer (YouTube is needed)</string>
+	<string name="download_language">Audio language</string>
+	<string name="download_language_only">The file keeps only this language</string>
+	<string name="download_language_first">Language played first</string>
+	<string name="language_in_episodes">In %1$d of %2$d episodes</string>
+	<string name="remove_from_row">Remove from “%1$s”</string>
 </resources>

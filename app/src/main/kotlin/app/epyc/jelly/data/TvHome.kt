@@ -130,6 +130,7 @@ object TvHome {
 		override suspend fun doWork(): Result {
 			if (Jelly.session.value == null) return Result.success()
 			return runCatching {
+				Hidden.load()
 				val resume = Repo.resume()
 				val resuming = resume.mapTo(HashSet()) { it.id }
 				val nextUp = Repo.nextUp().filter { it.id !in resuming }

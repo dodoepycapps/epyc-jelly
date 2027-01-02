@@ -208,12 +208,14 @@ object Cast {
 				nowPlaying = full
 				// A bitrate every Cast device decodes comfortably, whatever the TV
 				val bitrate = minOf(Settings.maxBitrateKbps, 8_000) * 1000
-				suspend fun ask(audio: Int?, subtitle: Int?) = api.mediaInfoApi.getPostedPlaybackInfo(
+				// The server ignores the tracks asked for unless the file they belong to is named too
+				suspend fun ask(audio: Int?, subtitle: Int?, sourceId: String? = null) = api.mediaInfoApi.getPostedPlaybackInfo(
 					itemId = full.id,
 					data = PlaybackInfoDto(
 						userId = Jelly.session.value?.userId,
 						deviceProfile = createEpycDeviceProfile(context.applicationContext, maxBitrate = bitrate),
 						maxStreamingBitrate = bitrate,
+						mediaSourceId = sourceId,
 						audioStreamIndex = audio,
 						subtitleStreamIndex = subtitle,
 						enableDirectPlay = false,
@@ -229,7 +231,7 @@ object Cast {
 				val audio = Settings.preferredAudio(streams.filter { it.type == MediaStreamType.AUDIO })
 				val subtitle = Settings.preferredSubtitle(streams.filter { it.type == MediaStreamType.SUBTITLE })?.takeIf { it >= 0 }
 				if (audio != null || subtitle != null) {
-					info = ask(audio, subtitle)
+					info = ask(audio, subtitle, media.id)
 					media = info.mediaSources.firstOrNull() ?: media
 				}
 				var path = media.transcodingUrl ?: error(str(R.string.the_server_offers_no_stream_to_cast))

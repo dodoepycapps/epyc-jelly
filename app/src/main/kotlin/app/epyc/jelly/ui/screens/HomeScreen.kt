@@ -137,6 +137,17 @@ object HomeStore {
 		refreshScope.launch { runCatching { refreshNow() } }
 	}
 
+	/** Asked from the options menu, which closes ([focus]) before the card leaves the screen. */
+	fun takeOutInBackground(item: BaseItemDto, focus: (String?) -> Unit) {
+		refreshScope.launch {
+			runCatching { takeOut(item, focus) }.onFailure {
+				android.util.Log.w("EpycJelly", "title not taken out", it)
+				focus(null)
+			}
+			runCatching { refresh() }
+		}
+	}
+
 	suspend fun refresh() {
 		refreshing = true
 		try {
@@ -158,8 +169,9 @@ object HomeStore {
 		try {
 			coroutineScope {
 				val viewsJob = async { Repo.views() }
-				val continueJob = async { Repo.resume() }
-				val nextUpJob = async { Repo.nextUp() }
+				val hiddenJob = async { app.epyc.jelly.data.Hidden.load() }
+				val continueJob = async { hiddenJob.await(); Repo.resume() }
+				val nextUpJob = async { hiddenJob.await(); Repo.nextUp() }
 				val newViews = viewsJob.await()
 				val newContinue = continueJob.await()
 				// An episode in progress already sits in "continue watching": no need to show it twice
@@ -188,6 +200,33 @@ object HomeStore {
 			if (!loaded) error = err.message ?: str(R.string.server_unreachable)
 		}
 		if (sessionKey() == key) loaded = true
+	}
+
+	/** Card to focus once [item] has left its row: the next one, else the one before, else the top of another row. */
+	private fun neighbour(item: BaseItemDto): String? {
+		fun beside(row: List<BaseItemDto>): BaseItemDto? {
+			val index = row.indexOfFirst { it.id == item.id }
+			return if (index < 0) null else row.getOrNull(index + 1) ?: row.getOrNull(index - 1)
+		}
+		beside(continueWatching)?.let { return "cw-${it.id}" }
+		beside(nextUp)?.let { return "nu-${it.id}" }
+		continueWatching.firstOrNull { it.id != item.id }?.let { return "cw-${it.id}" }
+		nextUp.firstOrNull { it.id != item.id }?.let { return "nu-${it.id}" }
+		return views.firstNotNullOfOrNull { view -> latest[view.id]?.firstOrNull()?.let { "l-${view.id}-${it.id}" } }
+	}
+
+	/** Takes a title out of "Continue watching" or "Next up", on the server then on screen. */
+	private suspend fun takeOut(item: BaseItemDto, focus: (String?) -> Unit) {
+		app.epyc.jelly.data.Hidden.hide(item)
+		// The selection moves first: a focused card that vanishes would send it to the top of the screen
+		val next = neighbour(item)
+		focus(next)
+		kotlinx.coroutines.delay(350)
+		continueWatching = continueWatching.filter { it.id != item.id }
+		nextUp = nextUp.filter { it.id != item.id }
+		// When its row went away with it, the rows below move up and lose the selection: give it again
+		kotlinx.coroutines.delay(120)
+		focus(next)
 	}
 
 	fun clear() {

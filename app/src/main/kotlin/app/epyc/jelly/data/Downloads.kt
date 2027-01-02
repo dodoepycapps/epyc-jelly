@@ -81,6 +81,8 @@ object Downloads {
 		val landscape: String? = null,
 		/** The account (server and user) that downloaded it; null for downloads made before accounts were told apart. */
 		val owner: String? = null,
+		/** Audio language asked for (two-letter code); null when there was nothing to choose. */
+		val language: String? = null,
 	)
 
 	class Entry(val download: Download, val meta: Meta) {
@@ -358,8 +360,11 @@ object Downloads {
 		return if (original in 1 until converted) original else converted
 	}
 
-	/** Queues titles. Returns at once: the server is asked in the background, one title after the other. */
-	fun enqueue(items: List<BaseItemDto>, quality: Quality) {
+	/**
+	 * Queues titles. Returns at once: the server is asked in the background, one title after the other.
+	 * [language] is the audio language wanted; a title without it falls back on the preferred language.
+	 */
+	fun enqueue(items: List<BaseItemDto>, quality: Quality, language: String? = null) {
 		val wanted = items.filter {
 			find(it.id) == null && (it.type == BaseItemKind.MOVIE || it.type == BaseItemKind.EPISODE || it.type == BaseItemKind.VIDEO || it.type == BaseItemKind.AUDIO)
 		}
@@ -368,7 +373,7 @@ object Downloads {
 		scope.launch {
 			var failures = 0
 			wanted.forEach { item ->
-				runCatching { withContext(Dispatchers.IO) { prepare(item, quality) } }
+				runCatching { withContext(Dispatchers.IO) { prepare(item, quality, language) } }
 					.onSuccess { request -> DownloadService.sendAddDownload(context, Service::class.java, request, false) }
 					.onFailure {
 						failures++
@@ -406,18 +411,20 @@ object Downloads {
 			.build()
 	}
 
-	private suspend fun prepare(item: BaseItemDto, quality: Quality): DownloadRequest {
+	private suspend fun prepare(item: BaseItemDto, quality: Quality, language: String?): DownloadRequest {
 		if (item.type == BaseItemKind.AUDIO) return prepareTrack(item)
 		val api = Jelly.api
 		val original = quality.kbps == null
 		val bitrate = (quality.kbps ?: 200_000) * 1000
 
-		suspend fun ask(audio: Int?) = api.mediaInfoApi.getPostedPlaybackInfo(
+		// The server ignores the track asked for unless the file it belongs to is named too
+		suspend fun ask(audio: Int?, sourceId: String? = null) = api.mediaInfoApi.getPostedPlaybackInfo(
 			itemId = item.id,
 			data = PlaybackInfoDto(
 				userId = Jelly.session.value?.userId,
 				deviceProfile = createEpycDeviceProfile(context, maxBitrate = bitrate),
 				maxStreamingBitrate = bitrate,
+				mediaSourceId = sourceId,
 				audioStreamIndex = audio,
 				enableDirectPlay = original,
 				enableDirectStream = original,
@@ -428,10 +435,18 @@ object Downloads {
 		).content.mediaSources.firstOrNull() ?: throw IllegalStateException(str(R.string.no_source_for_this_title))
 
 		var media = ask(null)
-		// The preferred language is baked into a converted file, which only carries one audio track
+		// The language is baked into a converted file, which only carries one audio track
 		val audioStreams = media.mediaStreams.orEmpty().filter { it.type == MediaStreamType.AUDIO }
-		val preferred = Settings.preferredAudio(audioStreams)
-		if (preferred != null && preferred != media.defaultAudioStreamIndex && !media.supportsDirectPlay) media = ask(preferred)
+		fun speaking(wanted: String?): Int? {
+			val spoken = audioStreams.filter { wanted != null && languageKey(it.language) == wanted }
+			return (spoken.firstOrNull { it.isDefault } ?: spoken.firstOrNull())?.index
+		}
+		val preferred = speaking(language)
+			?: Settings.preferredAudio(audioStreams)
+			// An episode without the language asked for: rather the one of the device than whatever comes first
+			?: if (language != null) speaking(languageKey(java.util.Locale.getDefault().language)) else null
+		// Asked again with that track: its format can change whether the file plays as it is
+		if (preferred != null && preferred != media.defaultAudioStreamIndex) media = ask(preferred, media.id)
 		val audioIndex = preferred ?: media.defaultAudioStreamIndex
 
 		val direct = original && media.supportsDirectPlay
@@ -472,6 +487,7 @@ object Downloads {
 			poster = poster,
 			landscape = landscape,
 			owner = account(),
+			language = language,
 		)
 		return DownloadRequest.Builder(requestId(item.id), Uri.parse(url))
 			.setMimeType(if (direct) null else MimeTypes.APPLICATION_M3U8)
@@ -593,7 +609,7 @@ object Downloads {
 		val quality = qualities.firstOrNull { watched.meta.quality.startsWith(it.label) } ?: qualities.first()
 		following.firstOrNull { find(it.id) == null }?.let { next ->
 			// Queued only when nothing ahead is already waiting on the device
-			if (following.none { find(it.id) != null }) enqueue(listOf(next), quality)
+			if (following.none { find(it.id) != null }) enqueue(listOf(next), quality, watched.meta.language)
 		}
 		remove(watched)
 	}

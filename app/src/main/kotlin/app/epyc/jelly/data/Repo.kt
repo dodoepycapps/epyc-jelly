@@ -43,22 +43,27 @@ object Repo {
 	suspend fun views(): List<BaseItemDto> =
 		api.userViewsApi.getUserViews(includeHidden = false).content.items
 
-	/** Titles the viewer stopped in the middle of. */
+	private const val ROW = 24
+
+	// A few more are asked for, so that titles taken out by the viewer do not shorten the row
+	private fun rowLimit() = ROW + Hidden.size.coerceAtMost(76)
+
+	/** Titles the viewer stopped in the middle of. [Hidden.load] goes first. */
 	suspend fun resume(): List<BaseItemDto> = runCatching {
 		api.itemsApi.getResumeItems(
 			fields = richFields,
-			limit = 24,
+			limit = rowLimit(),
 			mediaTypes = listOf(MediaType.VIDEO),
-		).content.items
+		).content.items.filter(Hidden::shows).take(ROW)
 	}.onFailure { android.util.Log.w("EpycJelly", "Resume items failed", it) }.getOrDefault(emptyList())
 
 	/** The next episode of every show being followed. */
 	suspend fun nextUp(): List<BaseItemDto> = runCatching {
 		api.tvShowsApi.getNextUp(
 			fields = richFields,
-			limit = 24,
+			limit = rowLimit(),
 			enableResumable = false,
-		).content.items
+		).content.items.filter(Hidden::shows).take(ROW)
 	}.onFailure { android.util.Log.w("EpycJelly", "Next up failed", it) }.getOrDefault(emptyList())
 
 	suspend fun latest(parentId: UUID): List<BaseItemDto> =
@@ -77,6 +82,10 @@ object Repo {
 
 	suspend fun episodes(seriesId: UUID, seasonId: UUID): List<BaseItemDto> =
 		api.tvShowsApi.getEpisodes(seriesId = seriesId, seasonId = seasonId, fields = fields).content.items
+
+	/** The same episodes with their files and tracks: needed to choose how to download them. */
+	suspend fun episodesWithTracks(seriesId: UUID, seasonId: UUID): List<BaseItemDto> =
+		api.tvShowsApi.getEpisodes(seriesId = seriesId, seasonId = seasonId, fields = richFields).content.items
 
 	suspend fun nextUpFor(seriesId: UUID): BaseItemDto? = runCatching {
 		api.tvShowsApi.getNextUp(seriesId = seriesId, fields = richFields, limit = 1).content.items.firstOrNull()

@@ -495,4 +495,9 @@
 	<string name="refresh_action">Maintenant</string>
 	<string name="refreshing">Actualisation…</string>
 	<string name="no_app_for_trailer">Aucune app de cet appareil ne peut lire la bande-annonce (YouTube est nécessaire)</string>
+	<string name="download_language">Langue audio</string>
+	<string name="download_language_only">Le fichier ne garde que cette langue</string>
+	<string name="download_language_first">Langue lue en premier</string>
+	<string name="language_in_episodes">Dans %1$d épisodes sur %2$d</string>
+	<string name="remove_from_row">Retirer de « %1$s »</string>
 </resources>

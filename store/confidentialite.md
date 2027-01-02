@@ -1,6 +1,6 @@
 # Politique de confidentialité — EPYC Jelly
 
-Dernière mise à jour : 7 décembre 2026
+Dernière mise à jour : 2 janvier 2027
 
 EPYC Jelly est un lecteur pour serveur Jellyfin. Il ne contient ni publicité, ni traqueur, ni outil de statistiques. Son développeur ne reçoit aucune donnée.
 
@@ -8,7 +8,13 @@ EPYC Jelly est un lecteur pour serveur Jellyfin. Il ne contient ni publicité, n
 
 **Connexion à ton serveur.** L'adresse de ton serveur Jellyfin, ton nom d'utilisateur et le jeton de connexion délivré par ce serveur sont enregistrés sur ton appareil. Ton mot de passe n'est pas conservé. Ces informations ne sont envoyées qu'au serveur que tu as indiqué.
 
-**Lecture.** Pour que « Continuer à regarder » fonctionne, l'application indique à ton serveur ce que tu regardes et où tu t'es arrêté. Elle lui transmet aussi le nom et le modèle de l'appareil, comme toute application Jellyfin.
+**Lecture.** Pour que « Continuer à regarder » fonctionne, l'application indique à ton serveur ce que tu regardes et où tu t'es arrêté. Les titres que tu retires de « Continuer à regarder » ou de « À suivre » y sont aussi notés, pour que tes autres appareils suivent.
+
+**Identifiant de l'appareil.** À chaque connexion, l'application envoie à ton serveur un identifiant de l'appareil (l'Android ID propre à l'application), avec son nom et son modèle, comme toute application Jellyfin. Le serveur s'en sert pour reconnaître l'appareil et gérer ses sessions. Cet identifiant n'est envoyé ni au développeur, ni à un service publicitaire.
+
+**Recherche.** Ce que tu cherches est envoyé à ton serveur, le temps d'y répondre.
+
+**Chiffrement.** Les échanges sont chiffrés si l'adresse de ton serveur commence par https. L'application accepte aussi une adresse en http, courante sur un réseau local : les échanges ne sont alors pas chiffrés.
 
 **Réglages.** Tes réglages sont enregistrés sur l'appareil, et une copie est conservée sur ton serveur Jellyfin pour les retrouver après une réinstallation.
 
@@ -48,13 +54,19 @@ Pour toute question : l'adresse e-mail indiquée sur la fiche de l'application.
 
 # Privacy policy — EPYC Jelly
 
-Last updated: 7 December 2026
+Last updated: 2 January 2027
 
 EPYC Jelly is a player for Jellyfin servers. It has no ads, no trackers and no analytics. Its developer receives no data.
 
 **Your server.** The address of your Jellyfin server, your user name and the access token issued by that server are stored on your device. Your password is not kept. This information is only sent to the server you entered.
 
-**Playback.** So that "continue watching" works, the app tells your server what you watch and where you stopped, along with the name and model of the device, as every Jellyfin app does.
+**Playback.** So that "continue watching" works, the app tells your server what you watch and where you stopped. Titles you take out of "Continue watching" or "Next up" are noted there too, so that your other devices follow.
+
+**Device identifier.** With each connection, the app sends your server an identifier of the device (the Android ID specific to the app), with its name and model, as every Jellyfin app does. The server uses it to recognise the device and manage its sessions. This identifier is sent neither to the developer nor to any advertising service.
+
+**Search.** What you search for is sent to your server, for the time it takes to answer.
+
+**Encryption.** Exchanges are encrypted when the address of your server starts with https. The app also accepts an http address, common on a home network: exchanges are then not encrypted.
 
 **Settings.** Your settings are stored on the device, with a copy kept on your Jellyfin server to restore them after a reinstall.
 

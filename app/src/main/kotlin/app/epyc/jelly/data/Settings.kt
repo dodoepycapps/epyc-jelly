@@ -108,6 +108,9 @@ object Settings {
 	/** Quality picked for the last download, offered first the next time. */
 	var downloadQuality by mutableStateOf("720p")
 		private set
+	/** Audio language picked for the last download (two-letter code), offered first the next time; empty when never asked. */
+	var downloadLanguage by mutableStateOf("")
+		private set
 	/** A track picked in the player becomes the preferred language for the next titles. */
 	var rememberTracks by mutableStateOf(true)
 		private set
@@ -132,6 +135,7 @@ object Settings {
 		downloadWifiOnly = prefs.getBoolean("download_wifi_only", true)
 		smartDownloads = prefs.getBoolean("smart_downloads", false)
 		downloadQuality = prefs.getString("download_quality", "720p") ?: "720p"
+		downloadLanguage = prefs.getString("download_language", "").orEmpty()
 	}
 
 	fun saveMaxBitrate(value: Int) { maxBitrateKbps = value; prefs.edit().putInt("max_bitrate_kbps", value).apply(); backupSoon() }
@@ -147,6 +151,7 @@ object Settings {
 	fun saveSmartDownloads(value: Boolean) { smartDownloads = value; prefs.edit().putBoolean("smart_downloads", value).apply(); backupSoon() }
 	fun saveDownloadWifiOnly(value: Boolean) { downloadWifiOnly = value; prefs.edit().putBoolean("download_wifi_only", value).apply(); backupSoon() }
 	fun saveDownloadQuality(value: String) { downloadQuality = value; prefs.edit().putString("download_quality", value).apply(); backupSoon() }
+	fun saveDownloadLanguage(value: String) { downloadLanguage = value; prefs.edit().putString("download_language", value).apply(); backupSoon() }
 	fun saveVideoScale(value: String) { videoScale = value; prefs.edit().putString("video_scale", value).apply(); backupSoon() }
 
 	// Jellyfin reports ISO 639-2 codes, sometimes in their bibliographic and sometimes terminologic form
@@ -244,7 +249,7 @@ object Settings {
 						"max_bitrate_kbps" -> text.toIntOrNull()?.let { putInt(key, it) }
 						"subtitle_size" -> text.toFloatOrNull()?.let { putFloat(key, it) }
 						"auto_play_next", "auto_skip_intro", "match_frame_rate", "remember_tracks", "download_wifi_only", "smart_downloads" -> putBoolean(key, text == "true")
-						"audio_language", "subtitle_language", "ambient", "subtitle_background", "video_scale", "download_quality" -> putString(key, text)
+						"audio_language", "subtitle_language", "ambient", "subtitle_background", "video_scale", "download_quality", "download_language" -> putString(key, text)
 					}
 				}
 			}.apply()

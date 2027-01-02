@@ -258,10 +258,15 @@ L'anglais est la langue par défaut de la fiche. Le français, l'espagnol et l'a
 
 ## Sécurité des données (formulaire Play)
 
-- Données collectées par le développeur : **aucune**.
-- Données partagées avec des tiers : **aucune**.
-- L'identifiant, le jeton de connexion et les réglages restent sur l'appareil et sur le serveur Jellyfin choisi par l'utilisateur, qui n'appartient pas au développeur.
-- Chiffrement en transit : oui quand le serveur est en HTTPS. L'appli accepte aussi un serveur en HTTP sur le réseau local : répondre honnêtement que le chiffrement dépend du serveur de l'utilisateur.
+La 0.29.1 a été refusée le 2 janvier 2027 parce que le formulaire disait « aucune donnée collectée ». Pour Google, toute donnée qui quitte l'appareil est « collectée », même si elle ne va que sur le serveur Jellyfin de l'utilisateur. Réponses depuis :
+
+- Collecte : **oui**. Partage avec des tiers : **non** (le transfert est demandé par l'utilisateur).
+- Chiffrement en transit : **non**, car l'appli accepte un serveur en HTTP sur le réseau local.
+- Comptes : l'appli n'en crée pas, ils sont créés sur le serveur Jellyfin.
+- ID de l'appareil (Android ID envoyé par le SDK Jellyfin) : requis, fonctionnement de l'appli.
+- ID utilisateur : requis, fonctionnement de l'appli et gestion des comptes.
+- Interactions avec l'appli (lecture, position) : requis, fonctionnement de l'appli.
+- Historique des recherches : éphémère, facultatif, fonctionnement de l'appli.
 
 ## Déclarations à faire dans la Play Console
 

@@ -50,6 +50,9 @@ import app.epyc.jelly.data.artistLine
 import app.epyc.jelly.data.displaySubtitle
 import app.epyc.jelly.data.displayTitle
 import app.epyc.jelly.data.formatBytes
+import app.epyc.jelly.data.languageFlag
+import app.epyc.jelly.data.languageKey
+import app.epyc.jelly.data.streams
 import app.epyc.jelly.ui.DownloadTarget
 import app.epyc.jelly.ui.LocalNav
 import app.epyc.jelly.ui.Screen
@@ -66,12 +69,14 @@ import app.epyc.jelly.ui.theme.Type
 import kotlinx.coroutines.delay
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.MediaStreamType
+import java.util.Locale
 
 /** What "download" means for an item: itself, or every episode of the show. Null when it cannot be downloaded. */
 fun downloadTargetFor(item: BaseItemDto): DownloadTarget? = when (item.type) {
 	BaseItemKind.MOVIE, BaseItemKind.EPISODE, BaseItemKind.VIDEO -> DownloadTarget(item.displayTitle()) { listOf(Repo.item(item.id)) }
 	BaseItemKind.SERIES -> DownloadTarget(str(R.string.whole_show, item.name.orEmpty())) {
-		Repo.seasons(item.id).flatMap { season -> Repo.episodes(item.id, season.id) }
+		Repo.seasons(item.id).flatMap { season -> Repo.episodesWithTracks(item.id, season.id) }
 	}
 	BaseItemKind.AUDIO, BaseItemKind.MUSIC_ALBUM, BaseItemKind.MUSIC_ARTIST, BaseItemKind.PLAYLIST ->
 		DownloadTarget(item.name.orEmpty()) { Repo.tracksOf(item) }
@@ -82,10 +87,23 @@ fun downloadTargetFor(item: BaseItemDto): DownloadTarget? = when (item.type) {
 fun seasonDownloadTarget(episode: BaseItemDto): DownloadTarget? {
 	val series = episode.seriesId ?: return null
 	val season = episode.seasonId ?: return null
-	return DownloadTarget("${episode.seriesName.orEmpty()} · ${episode.seasonName ?: str(R.string.season_word)}") { Repo.episodes(series, season) }
+	return DownloadTarget("${episode.seriesName.orEmpty()} · ${episode.seasonName ?: str(R.string.season_word)}") { Repo.episodesWithTracks(series, season) }
 }
 
-/** Asks for the quality, with the room each choice takes, then queues the download. */
+private fun BaseItemDto.spokenLanguages(): Set<String> =
+	streams().filter { it.type == MediaStreamType.AUDIO }.mapNotNullTo(LinkedHashSet()) { languageKey(it.language) }
+
+/** Language the server would play by default. */
+private fun BaseItemDto.defaultLanguage(): String? {
+	val audio = streams().filter { it.type == MediaStreamType.AUDIO }
+	val index = mediaSources?.firstOrNull()?.defaultAudioStreamIndex
+	return languageKey((audio.firstOrNull { it.index == index } ?: audio.firstOrNull { it.isDefault } ?: audio.firstOrNull())?.language)
+}
+
+/**
+ * Asks for the quality, with the room each choice takes, then for the audio language when there are
+ * several (a converted file only carries one), and queues the download.
+ */
 @Composable
 fun DownloadDialog(target: DownloadTarget) {
 	val nav = LocalNav.current
@@ -99,6 +117,8 @@ fun DownloadDialog(target: DownloadTarget) {
 	// Progress shows in the notifications: on recent Android versions that needs the viewer's permission
 	val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
+	var picked by remember(target) { mutableStateOf<Downloads.Quality?>(null) }
+
 	val list = items
 	val count = list?.size ?: 0
 	val subtitle = when {
@@ -108,6 +128,37 @@ fun DownloadDialog(target: DownloadTarget) {
 		count == 1 -> if (Settings.downloadWifiOnly) str(R.string.on_wi_fi_only_can_be_changed) else str(R.string.on_any_network)
 		else -> if (list.all { it.type == BaseItemKind.AUDIO }) str(R.string.count_tracks, count) else str(R.string.count_episodes, count)
 	}
+	// Every language spoken in at least one of the titles, with the number of titles that have it
+	val languages = remember(list) { list.orEmpty().flatMap { it.spokenLanguages() }.groupingBy { it }.eachCount() }
+
+	fun start(quality: Downloads.Quality, language: String?) {
+		Settings.saveDownloadQuality(quality.label)
+		if (language != null) Settings.saveDownloadLanguage(language)
+		Downloads.enqueue(list.orEmpty(), quality, language)
+		if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+		app.epyc.jelly.data.SyncPlay.notice = if (count == 1) str(R.string.download_added) else str(R.string.downloads_added, count)
+		nav.downloadTarget = null
+	}
+
+	picked?.let { quality ->
+		val suggested = listOf(Settings.downloadLanguage, languageKey(Settings.audioLanguage), languageKey(Locale.getDefault().language), list?.firstOrNull()?.defaultLanguage())
+			.firstOrNull { it in languages }
+		OptionsDialog(
+			title = str(R.string.download_language),
+			subtitle = if (quality.kbps == null) str(R.string.download_language_first) else str(R.string.download_language_only),
+			options = Settings.orderByLanguage(languages.keys.toList(), { it }, { it }).map { language ->
+				val having = languages.getValue(language)
+				Option(
+					label = Locale(language).getDisplayLanguage(Locale.getDefault()).replaceFirstChar { it.uppercase() },
+					selected = language == suggested,
+					detail = if (having < count) str(R.string.language_in_episodes, having, count) else null,
+				) { start(quality, language) }
+			},
+			onDismiss = { picked = null },
+		)
+		return
+	}
+
 	val music = !list.isNullOrEmpty() && list.all { it.type == BaseItemKind.AUDIO }
 	val options = if (list.isNullOrEmpty()) listOf(Option(str(R.string.close)) { nav.downloadTarget = null }) else if (music) listOf(
 		// Music is kept as it is: nothing to choose
@@ -130,11 +181,7 @@ fun DownloadDialog(target: DownloadTarget) {
 				else -> str(R.string.converted_by_the_server_smaller)
 			},
 		) {
-			Settings.saveDownloadQuality(quality.label)
-			Downloads.enqueue(list, quality)
-			if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-			app.epyc.jelly.data.SyncPlay.notice = if (count == 1) str(R.string.download_added) else str(R.string.downloads_added, count)
-			nav.downloadTarget = null
+			if (languages.size > 1) picked = quality else start(quality, null)
 		}
 	}
 	OptionsDialog(title = str(R.string.download), subtitle = "${target.title} — $subtitle", options = options, onDismiss = { nav.downloadTarget = null })
@@ -296,7 +343,9 @@ private fun DownloadRow(entry: Downloads.Entry, compact: Boolean, autoFocus: Boo
 				T(if (item.type == BaseItemKind.AUDIO) item.name.orEmpty() else item.displayTitle(), style = Type.BodyStrong, maxLines = 1)
 				(if (item.type == BaseItemKind.AUDIO) listOfNotNull(item.artistLine(), item.album).joinToString(" — ").ifBlank { null } else item.displaySubtitle())
 					?.let { T(it, style = Type.Label, color = Abyss.TextDim, maxLines = 1) }
-				T("${entry.meta.quality} · $state", style = Type.Label, color = if (entry.failed) Abyss.Heart else Abyss.TextDim, maxLines = 1)
+				// The one language inside a converted file
+				val spoken = if (entry.meta.converted) languageFlag(entry.meta.source.mediaStreams?.firstOrNull { it.index == entry.meta.audioIndex }?.language) else null
+				T(listOfNotNull(entry.meta.quality, spoken, state).joinToString(" · "), style = Type.Label, color = if (entry.failed) Abyss.Heart else Abyss.TextDim, maxLines = 1)
 				if (!entry.complete) Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(4.dp).clip(Abyss.PillShape).background(Abyss.ProgressTrack)) {
 					Box(Modifier.fillMaxWidth(entry.percent / 100f).height(4.dp).background(Abyss.Progress))
 				}

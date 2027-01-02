@@ -10,7 +10,7 @@ androidx-compose-icons = "1.7.8"
 androidx-core = "1.19.1"
 androidx-lifecycle = "2.11.1"
 androidx-media3 = "1.11.1"
-coil = "3.6.3"
+coil = "3.7.0"
 jellyfin-androidx-media = "1.9.0+1"
 jellyfin-sdk = "1.8.12"
 kotlin = "2.4.21"
@@ -20,7 +20,7 @@ libass-android = "0.5.1"
 timber = "5.0.1"
 androidx-tvprovider = "1.1.0"
 androidx-work = "2.12.0"
-slf4j-timber = "0.0.4"
+slf4j-timber = "0.0.8"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle" }
